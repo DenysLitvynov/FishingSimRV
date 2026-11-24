@@ -58,10 +58,11 @@ public sealed class MenuRVController : MonoBehaviour
     int savedCullingMask;
     bool videoMode;
     bool loadingGame;
-    bool videoFinished;
     bool instructionsOpen;
     float prepareDeadline;
     float nextProgressUpdate;
+    Vector3 menuHeadPosition;
+    bool menuPoseSaved;
 
     void Awake()
     {
@@ -102,6 +103,7 @@ public sealed class MenuRVController : MonoBehaviour
         if (!videoMode && !loadingGame && !instructionsOpen)
         {
             PlacePanel(menuCanvas, 0f);
+            FaceMenu();
             MenuRVAudio.MenuArrived();
         }
     }
@@ -114,7 +116,7 @@ public sealed class MenuRVController : MonoBehaviour
             if (keyboard.rKey.wasPressedThisFrame)
             {
                 if (instructionsOpen) AlignAuxiliaryPanel(instructionsCanvas, 0f);
-                else if (videoMode) AlignAuxiliaryPanel(controls, -0.46f);
+                else if (videoMode) PlaceVideoControlsAtFeet();
                 else PlacePanel(menuCanvas, 0f);
             }
             if (keyboard.escapeKey.wasPressedThisFrame)
@@ -138,8 +140,15 @@ public sealed class MenuRVController : MonoBehaviour
         }
         if (!player.isPrepared || Time.unscaledTime < nextProgressUpdate) return;
         nextProgressUpdate = Time.unscaledTime + 0.2f;
-        progressText.text = (videoFinished ? "Fin del tráiler  ·  " : "")
-            + FormatTime(player.time) + " / " + FormatTime(player.length);
+        progressText.text = FormatTime(player.time) + " / " + FormatTime(player.length);
+    }
+
+    void LateUpdate()
+    {
+        if (!videoMode || !controls || !headCamera) return;
+        // Keep the controls level in the image, including after turning the
+        // head. The panel stays near the feet instead of becoming a head HUD.
+        controls.transform.rotation = headCamera.transform.rotation;
     }
 
     // These public methods are connected to the three original Buttons in Menu.unity.
@@ -157,6 +166,7 @@ public sealed class MenuRVController : MonoBehaviour
             return;
         }
 
+        SaveMenuPose();
         EnsurePlayer();
         MenuRVAudio.TrailerSelected();
         MenuRVAudio.SetTrailer(true, introClip.audioTrackCount > 0);
@@ -182,7 +192,7 @@ public sealed class MenuRVController : MonoBehaviour
         videoMaterial.SetFloat("_Rotation", headCamera.transform.eulerAngles.y);
         RenderSettings.skybox = videoMaterial;
         SetMenuVisible(false);
-        AlignAuxiliaryPanel(controls, -0.46f);
+        PlaceVideoControlsAtFeet();
         controls.gameObject.SetActive(true);
         PrepareVideo("Preparando vídeo 360º…");
     }
@@ -240,9 +250,12 @@ public sealed class MenuRVController : MonoBehaviour
         if (player) player.Stop();
         MenuRVAudio.SetTrailer(false);
         // The control's onClick already plays the shared click once.
-        RestoreView();
         controls.gameObject.SetActive(false);
         ClearVideoTexture();
+        // Restore the menu pose before showing the house, in this same frame.
+        // Keep the current scene and simulator alive throughout the transition.
+        RestoreMenuPose();
+        RestoreView();
         SetMenuVisible(true);
         PlacePanel(menuCanvas, 0f);
         SetInstruction(DefaultInstruction);
@@ -251,7 +264,6 @@ public sealed class MenuRVController : MonoBehaviour
     public void TogglePause()
     {
         if (!videoMode || !player || !player.isPrepared) return;
-        if (videoFinished) { RestartVideo(); return; }
         if (player.isPlaying)
         {
             player.Pause();
@@ -277,7 +289,6 @@ public sealed class MenuRVController : MonoBehaviour
 
     void PrepareVideo(string status)
     {
-        videoFinished = false;
         MenuRVAudio.PauseVideoEffects(true);
         progressText.text = status;
         pauseLabel.text = "Pausar";
@@ -337,7 +348,6 @@ public sealed class MenuRVController : MonoBehaviour
     void OnVideoPrepared(VideoPlayer source)
     {
         if (!videoMode || source != player || !source.isPrepared) return;
-        videoFinished = false;
         pauseButton.interactable = true;
         restartButton.interactable = true;
         MenuRVAudio.SyncVideoTime(0);
@@ -347,9 +357,8 @@ public sealed class MenuRVController : MonoBehaviour
 
     void OnVideoFinished(VideoPlayer source)
     {
-        if (!videoMode) return;
-        videoFinished = true;
-        pauseLabel.text = "Repetir";
+        if (!videoMode || source != player) return;
+        ReturnToMenu();
     }
 
     void OnVideoError(VideoPlayer source, string message)
@@ -397,6 +406,61 @@ public sealed class MenuRVController : MonoBehaviour
             anchor.position + anchor.up * heightOffset, anchor.rotation);
     }
 
+    void PlaceVideoControlsAtFeet()
+    {
+        if (!controls || !headCamera) return;
+        // Fix the panel position near the feet. Its orientation is updated
+        // separately so the button row stays horizontal on screen.
+        var forward = Vector3.ProjectOnPlane(headCamera.transform.forward, Vector3.up);
+        if (forward.sqrMagnitude < 0.01f)
+            forward = Vector3.ProjectOnPlane(origin ? origin.transform.forward : Vector3.forward, Vector3.up);
+        if (forward.sqrMagnitude < 0.01f) forward = Vector3.forward;
+        forward.Normalize();
+        var feet = headCamera.transform.position;
+        feet.y = (origin ? origin.transform.position.y : feet.y - 1.65f) + 0.20f;
+        controls.transform.SetPositionAndRotation(
+            feet + forward * 0.45f, headCamera.transform.rotation);
+    }
+
+    void SaveMenuPose()
+    {
+        if (!headCamera) return;
+        menuHeadPosition = headCamera.transform.position;
+        menuPoseSaved = true;
+    }
+
+    void RestoreMenuPose()
+    {
+        if (!headCamera) return;
+        if (origin && menuPoseSaved)
+        {
+            // Restore the entry position horizontally. Keep the real headset
+            // height and its tracked pitch/roll instead of resetting devices.
+            var offset = menuHeadPosition - headCamera.transform.position;
+            offset.y = 0f;
+            origin.transform.position += offset;
+        }
+        FaceMenu();
+    }
+
+    void FaceMenu()
+    {
+        if (!origin || !headCamera || !menuCanvas) return;
+        var targetForward = Vector3.ProjectOnPlane(
+            menuCanvas.transform.position - headCamera.transform.position, Vector3.up);
+        if (targetForward.sqrMagnitude < 0.01f) return;
+        var currentForward = Vector3.ProjectOnPlane(headCamera.transform.forward, Vector3.up);
+        if (currentForward.sqrMagnitude < 0.01f)
+        {
+            var right = Vector3.ProjectOnPlane(headCamera.transform.right, Vector3.up);
+            currentForward = Vector3.Cross(right, Vector3.up);
+        }
+        if (currentForward.sqrMagnitude < 0.01f) return;
+        float angle = Vector3.SignedAngle(currentForward, targetForward, Vector3.up);
+        // Recenter yaw around the headset, keeping physical pitch and roll.
+        origin.transform.RotateAround(headCamera.transform.position, Vector3.up, angle);
+    }
+
     void RestoreView()
     {
         RenderSettings.skybox = savedSkybox;
@@ -440,7 +504,7 @@ public sealed class MenuRVController : MonoBehaviour
         controls.worldCamera = headCamera;
         controls.sortingOrder = 10;
         root.GetComponent<RectTransform>().sizeDelta = new Vector2(800f, 192f);
-        root.transform.localScale = Vector3.one * 0.002f;
+        root.transform.localScale = Vector3.one * 0.0015f;
         root.GetComponent<TrackedDeviceGraphicRaycaster>().ignoreReversedGraphics = true;
         root.GetComponent<CanvasScaler>().dynamicPixelsPerUnit = 10f;
         var background = root.AddComponent<Image>();
