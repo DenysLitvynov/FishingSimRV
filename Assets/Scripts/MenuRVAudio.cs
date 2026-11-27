@@ -177,10 +177,12 @@ public sealed class MenuRVAudio : MonoBehaviour
     {
         if (auditioning) return;
         if (!videoActive && playlist != null && !music.isPlaying) PlayNextTrack();
-        if (!inGame || !gameOrigin || Time.unscaledTime < nextMovementTime) return;
+        if (!inGame || !gameOrigin) return;
+        // Compare frame to frame so only teleport jumps sound, not walking.
         var position = gameOrigin.transform.position;
-        if (Vector3.Distance(position, previousOriginPosition) < 0.25f) return;
+        float jump = Vector3.Distance(position, previousOriginPosition);
         previousOriginPosition = position;
+        if (jump < 0.25f || Time.unscaledTime < nextMovementTime) return;
         nextMovementTime = Time.unscaledTime + 0.45f;
         Play(effects, "movement_water_swish", 0.55f);
     }
