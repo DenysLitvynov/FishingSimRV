@@ -51,7 +51,7 @@ public sealed class MenuRVController : MonoBehaviour
     Button pauseButton;
     Button restartButton;
     VideoPlayer player;
-    RenderTexture videoTexture;
+    public RenderTexture videoTexture;
     Material videoMaterial;
     Material savedSkybox;
     CameraClearFlags savedClearFlags;
