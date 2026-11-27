@@ -2873,7 +2873,7 @@ MonoBehaviour:
   trailerButtonArtwork: {fileID: 21300000, guid: 24b71e9b209d4990b7361f0f73c58233, type: 3}
   instructionsButtonArtwork: {fileID: 21300000, guid: 215272abada84f3da8fc0fe8ddbd0ce3, type: 3}
   backButtonArtwork: {fileID: 21300000, guid: dc2af50bd3004292974d5efde1b75339, type: 3}
-  introClip: {fileID: 32900000, guid: 124e3fa68824f39429fc7c674772c82f, type: 3}
+  introClip: {fileID: 32900000, guid: 047f359a22ad7974ab72964305a27b4b, type: 3}
   panoramicMaterial: {fileID: 2100000, guid: 9dbe3f2a1d6a494b85cde5d6db33009b, type: 2}
   gameSceneName: Juego
   panelDistance: 1.7
