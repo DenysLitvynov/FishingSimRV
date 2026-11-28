@@ -18,7 +18,7 @@ public sealed class MenuRVAudio : MonoBehaviour
         "SereneLake_Anzuelos_Selection_Arcade", "SereneLake_Seleccion_Anzuelos_Limpia",
         "SereneLake_Seleccion_Anzuelos", "SereneLake_Boton_Referencia",
         "SereneLake_Boton_Chapuzon", "SereneLake_Boton_Pesca", "ui_boton_serenelake",
-        "ui_click_menu_original"
+        "ui_click_menu_original","360trailer_audio"
     };
 
     static readonly string[] MenuPlaylist =
@@ -38,6 +38,7 @@ public sealed class MenuRVAudio : MonoBehaviour
     AudioSource ambient;
     AudioSource ui;
     AudioSource effects;
+    AudioSource trailerMusic;
     string[] playlist;
     int musicIndex;
     int nextCue;
@@ -79,6 +80,7 @@ public sealed class MenuRVAudio : MonoBehaviour
         ambient = MakeSource("Ambiente", 0.16f, true);
         ui = MakeSource("Interfaz", 0.70f, false);
         effects = MakeSource("Efectos", 0.70f, false);
+        trailerMusic = MakeSource("Trailer", 0.7f, false);
         foreach (string name in ClipNames)
         {
             var clip = Resources.Load<AudioClip>("SereneLakeAudio/" + name);
@@ -213,6 +215,25 @@ public sealed class MenuRVAudio : MonoBehaviour
     public static void InstructionsSelected() { MenuButtonClick(); }
     public static void Back() { var a = Ensure(); a.Play(a.ui, "ui_back_bubble", 0.70f); }
 
+
+    void SetNonTrailerMuted(bool muted, bool muteEffectsToo = true)
+    {
+        music.mute = muted;
+        ambient.mute = muted;
+        ui.mute = muted;
+        effects.mute = muted && muteEffectsToo;
+
+        if (muted)
+        {
+            // Opcional: corta lo que ya estuviera sonando en esos canales
+            music.Stop();
+            ui.Stop();
+            effects.Stop();
+            // Si quieres que ambient siga reproduciéndose en silencio para no perder el loop:
+            // ambient.mute = true; (no hace falta Stop())
+        }
+    }
+
     public static void SetTrailer(bool active, bool hasEmbeddedAudio = false)
     {
         var audio = Ensure();
@@ -220,9 +241,22 @@ public sealed class MenuRVAudio : MonoBehaviour
         audio.videoActive = active;
         audio.videoPaused = false;
         audio.effects.Stop();
-        audio.ambient.volume = active && hasEmbeddedAudio ? 0.04f : 0.16f;
-        if (active) audio.music.Pause();
-        else audio.music.UnPause();
+
+        // Silencia música, ambiente, UI y efectos mientras el tráiler está activo.
+        // Cambia el segundo parámetro a 'false' si quieres conservar los cues de 'effects'.
+        audio.SetNonTrailerMuted(active, muteEffectsToo: true);
+
+        if (active)
+        {
+            audio.music.Pause();
+        }
+        else
+        {
+            audio.ambient.volume = 0.16f;
+            audio.music.UnPause();
+            audio.trailerMusic.Stop();
+        }
+
         SyncVideoTime(0);
     }
 
@@ -231,6 +265,7 @@ public sealed class MenuRVAudio : MonoBehaviour
         var audio = Ensure();
         audio.videoPaused = paused;
         if (paused) audio.effects.Pause(); else audio.effects.UnPause();
+        if (paused) audio.trailerMusic.Pause(); else audio.trailerMusic.UnPause();
     }
 
     public static void SyncVideoTime(double time)
@@ -241,6 +276,13 @@ public sealed class MenuRVAudio : MonoBehaviour
         audio.nextCue = 0;
         while (audio.nextCue < CueTimes.Length && CueTimes[audio.nextCue] <= time)
             audio.nextCue++;
+        var tm = audio.Get("360trailer_audio");
+        if (audio.videoActive && time < 0.1 && tm)
+        {
+            audio.trailerMusic.clip = tm;
+            audio.trailerMusic.Stop();
+            audio.trailerMusic.Play();
+        }
     }
 
     public static void TickVideo(double time, bool playing)
