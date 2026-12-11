@@ -194,17 +194,17 @@ public sealed class JuegoRVController : MonoBehaviour
 
     void BuildHint()
     {
-        var root = MakeCanvas("Aviso de controles", new Vector2(980f, 250f), 0.0011f, out hintCanvas);
+        var root = MakeCanvas("Aviso de controles", new Vector2(980f, 370f), 0.0011f, out hintCanvas);
         hintGroup = root.AddComponent<CanvasGroup>();
         hintGroup.alpha = 0f;
         hintGroup.interactable = false;
         hintGroup.blocksRaycasts = false;
         MakeText(root.transform, "Controles",
-            "Joystick izquierdo: caminar\nJoystick derecho: teletransportarte y girar",
-            new Vector2(0f, 38f), new Vector2(930f, 120f), 44f);
+            "Joystick izquierdo: caminar\nJoystick derecho: teletransportarte y girar\nGrip: coger la caña  ·  Gatillo + gesto: lanzar\nCon la boya en el agua, gatillo y tira hacia atrás: recoger",
+            new Vector2(0f, 40f), new Vector2(950f, 250f), 38f);
         MakeText(root.transform, "Salir",
             "Mira tu mando izquierdo para volver al menú",
-            new Vector2(0f, -74f), new Vector2(930f, 56f), 36f).color = new Color(0.55f, 0.86f, 0.9f);
+            new Vector2(0f, -145f), new Vector2(930f, 56f), 34f).color = new Color(0.55f, 0.86f, 0.9f);
         root.SetActive(false);
     }
 

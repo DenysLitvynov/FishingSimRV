@@ -1,0 +1,542 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using Unity.XR.CoreUtils;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.XR.Interaction.Toolkit;
+using UnityEngine.XR.Interaction.Toolkit.Attachment;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
+
+// Tarea 3 (Sprint 3B): lanzar y recoger la caña.
+// - La caña se coge del soporte con el grip y, al soltarla, vuelve a su soporte.
+// - Lanzar: mantener el gatillo, hacer el gesto de lanzar y soltar el gatillo.
+//   La boya sale en la dirección del movimiento de la punta y cae al agua.
+// - Recoger: con la boya en el agua, mantener el gatillo y tirar de la caña hacia atrás/arriba.
+// El sedal es un LineRenderer de la punta de la caña a la boya.
+// Se monta solo al cargar la escena Juego (no hace falta tocar la escena) y expone
+// eventos para la tarea 4 (picada, ventana de recogida, captura).
+[DisallowMultipleComponent]
+public sealed class CanaPesca : MonoBehaviour
+{
+    public enum Estado { EnSoporte, EnMano, Volando, EnAgua, Recogiendo }
+
+    public static CanaPesca Instancia { get; private set; }
+
+    // Eventos para la tarea 4.
+    public event Action<Vector3> BoyaEnAgua;      // la boya ha caído al agua (posición)
+    public event Action Recogida;                 // el jugador ha hecho el gesto de recoger con la boya en el agua
+    public event Action LanceCancelado;           // se soltó la caña o la boya no cayó en el agua
+    public event Action<bool> CanaAgarrada;       // true al cogerla, false al soltarla
+
+    [Header("Lanzamiento")]
+    [Tooltip("Velocidad mínima de la punta (m/s) para que el gesto cuente como lanzamiento.")]
+    [SerializeField] float velocidadMinimaLanzar = 2f;
+    [SerializeField] float distanciaMinima = 4f;
+    [SerializeField] float distanciaMaxima = 16f;
+    [Tooltip("Metros de lanzamiento por cada m/s de la punta.")]
+    [SerializeField] float metrosPorVelocidad = 1.8f;
+
+    [Header("Recogida")]
+    [Tooltip("Velocidad (m/s) de la punta hacia el jugador o hacia arriba para reconocer el gesto de recoger.")]
+    [SerializeField] float velocidadMinimaRecoger = 1.1f;
+    [SerializeField] float duracionRecogida = 0.7f;
+
+    [Header("Boya y sedal")]
+    [SerializeField] float largoColgando = 0.35f;
+    [SerializeField] float anchoSedal = 0.004f;
+    [SerializeField] float distanciaEncaje = 0.45f;
+
+    public Estado EstadoActual { get; private set; } = Estado.EnSoporte;
+    public bool Agarrada => grab && grab.isSelected;
+    public Transform Boya => boya;
+    public Transform Punta => punta;
+    public float NivelAgua => nivelAgua;
+    /// <summary>0 = flotando, 1 = hundida. La tarea 4 lo sube cuando pica el pez.</summary>
+    public float Hundimiento { get; set; }
+
+    const string NombreEscena = "Juego";
+    const string NombreCana = "Cana_Carrete";
+    const float VentanaGesto = 0.8f;
+
+    XRGrabInteractable grab;
+    Rigidbody rb;
+    Transform soporte;        // RodSnap del soporte
+    Transform padreOriginal;
+    Transform punta;          // LineAttach_Tip
+    Transform boya;
+    Transform boyaEnganche;   // LineAttach de la boya
+    Collider[] collidersBoya;
+    LineRenderer sedal;
+    XROrigin origin;
+    Camera cabeza;
+    XRBaseInputInteractor mano;
+    AudioSource audioCana;
+    AudioSource audioBoya;
+    float nivelAgua = 12.4f;
+
+    bool gatillo;
+    bool lanzamientoArmado;
+    bool recogidaArmada;
+    Vector3 puntaAnteriorLocal;
+    bool hayPuntaAnterior;
+    readonly List<Muestra> muestras = new List<Muestra>(128);
+    Vector3 velocidadBoya;
+    Coroutine rutinaCana;
+    Coroutine rutinaBoya;
+    float tiempoAgua;
+
+    struct Muestra { public float t; public Vector3 v; }
+
+    // ------------------------------------------------------------------ montaje automático
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void Registrar()
+    {
+        SceneManager.sceneLoaded -= AlCargarEscena;
+        SceneManager.sceneLoaded += AlCargarEscena;
+    }
+
+    static void AlCargarEscena(Scene escena, LoadSceneMode modo)
+    {
+        if (escena.name != NombreEscena) return;
+        foreach (var raiz in escena.GetRootGameObjects())
+        {
+            var cana = Buscar(raiz.transform, NombreCana);
+            if (cana && !cana.GetComponent<CanaPesca>()) cana.gameObject.AddComponent<CanaPesca>();
+            if (cana) return;
+        }
+        Debug.LogWarning("CanaPesca: no encuentro el objeto 'Cana_Carrete' en la escena Juego.");
+    }
+
+    // ------------------------------------------------------------------ inicio
+
+    void Awake()
+    {
+        Instancia = this;
+        padreOriginal = transform.parent;
+        punta = Buscar(transform, "LineAttach_Tip");
+        if (!punta)
+        {
+            punta = new GameObject("Punta").transform;
+            punta.SetParent(transform, false);
+            punta.localPosition = new Vector3(0f, 0f, 1.75f);
+        }
+
+        var equipo = padreOriginal ? padreOriginal : transform.root;
+        soporte = Buscar(equipo, "RodSnap");
+        if (!soporte)
+        {
+            // Sin soporte: la posición inicial hace de soporte.
+            soporte = new GameObject("Soporte de la caña (posición inicial)").transform;
+            soporte.SetParent(padreOriginal, false);
+            soporte.SetPositionAndRotation(transform.position, transform.rotation);
+        }
+
+        var boyaEscena = Buscar(equipo, "Boya");
+        boya = boyaEscena ? boyaEscena : CrearBoyaProvisional();
+        boyaEnganche = Buscar(boya, "LineAttach");
+        collidersBoya = boya.GetComponentsInChildren<Collider>(true);
+        foreach (var c in collidersBoya) c.enabled = false; // la boya no debe chocar con el jugador ni con el barco
+        boya.SetParent(padreOriginal, true);
+
+        var lago = GameObject.Find("Lake");
+        if (lago) nivelAgua = lago.transform.position.y;
+
+        origin = FindFirstObjectByType<XROrigin>();
+        cabeza = origin && origin.Camera ? origin.Camera : Camera.main;
+
+        ConfigurarAgarre();
+        CrearSedal();
+        CrearAudio();
+        Encajar();
+        boya.position = punta.position + Vector3.down * largoColgando;
+        boya.rotation = Quaternion.identity;
+    }
+
+    void Start()
+    {
+        // Que el cuerpo del jugador no choque con la caña al moverse con ella en la mano.
+        var cuerpo = origin ? origin.GetComponent<CharacterController>() : null;
+        if (cuerpo)
+            foreach (var c in GetComponentsInChildren<Collider>(true))
+                Physics.IgnoreCollision(cuerpo, c, true);
+    }
+
+    void OnDestroy()
+    {
+        if (Instancia == this) Instancia = null;
+    }
+
+    void ConfigurarAgarre()
+    {
+        rb = GetComponent<Rigidbody>();
+        if (!rb) rb = gameObject.AddComponent<Rigidbody>();
+        rb.isKinematic = true;
+        rb.useGravity = false;
+
+        // Punto de agarre: en el mango, con la caña algo levantada respecto al mando.
+        var agarre = Buscar(transform, "GripPoint");
+        var attach = new GameObject("Agarre caña (XR)").transform;
+        attach.SetParent(transform, false);
+        attach.localPosition = agarre ? transform.InverseTransformPoint(agarre.position) : Vector3.zero;
+        attach.localRotation = Quaternion.Euler(15f, 0f, 0f);
+
+        grab = gameObject.AddComponent<XRGrabInteractable>();
+        grab.attachTransform = attach;
+        grab.useDynamicAttach = false;
+        grab.movementType = XRBaseInteractable.MovementType.Instantaneous;
+        grab.throwOnDetach = false;
+        grab.retainTransformParent = true;
+        grab.farAttachMode = InteractableFarAttachMode.Near;
+        grab.selectEntered.AddListener(AlCoger);
+        grab.selectExited.AddListener(AlSoltar);
+        grab.activated.AddListener(AlPulsarGatillo);
+        grab.deactivated.AddListener(AlSoltarGatillo);
+    }
+
+    void CrearSedal()
+    {
+        var go = new GameObject("Sedal");
+        go.transform.SetParent(transform, false);
+        sedal = go.AddComponent<LineRenderer>();
+        sedal.useWorldSpace = true;
+        sedal.positionCount = 20;
+        sedal.widthMultiplier = anchoSedal;
+        sedal.numCapVertices = 0;
+        sedal.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        sedal.receiveShadows = false;
+        var mat = Resources.Load<Material>("Pesca/Sedal");
+        if (!mat)
+        {
+            var shader = Shader.Find("Universal Render Pipeline/Unlit");
+            if (shader) mat = new Material(shader) { color = new Color(0.85f, 0.88f, 0.9f) };
+        }
+        sedal.sharedMaterial = mat;
+    }
+
+    void CrearAudio()
+    {
+        audioCana = gameObject.AddComponent<AudioSource>();
+        audioBoya = boya.gameObject.AddComponent<AudioSource>();
+        foreach (var a in new[] { audioCana, audioBoya })
+        {
+            a.playOnAwake = false;
+            a.spatialBlend = 1f;
+            a.rolloffMode = AudioRolloffMode.Linear;
+            a.minDistance = 1f;
+            a.maxDistance = 40f;
+        }
+    }
+
+    Transform CrearBoyaProvisional()
+    {
+        var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        go.name = "Boya (provisional)";
+        go.transform.localScale = Vector3.one * 0.06f;
+        go.GetComponent<Renderer>().material.color = new Color(0.95f, 0.25f, 0.15f);
+        return go.transform;
+    }
+
+    // ------------------------------------------------------------------ agarre
+
+    void AlCoger(SelectEnterEventArgs args)
+    {
+        if (rutinaCana != null) { StopCoroutine(rutinaCana); rutinaCana = null; }
+        mano = args.interactorObject as XRBaseInputInteractor;
+        if (EstadoActual == Estado.EnSoporte) EstadoActual = Estado.EnMano;
+        gatillo = false;
+        hayPuntaAnterior = false;
+        muestras.Clear();
+        Vibrar(0.25f, 0.06f);
+        CanaAgarrada?.Invoke(true);
+    }
+
+    void AlSoltar(SelectExitEventArgs args)
+    {
+        gatillo = false;
+        lanzamientoArmado = recogidaArmada = false;
+        mano = null;
+        bool boyaFuera = EstadoActual == Estado.Volando || EstadoActual == Estado.EnAgua;
+        if (boyaFuera)
+        {
+            LanceCancelado?.Invoke();
+            if (rutinaBoya != null) StopCoroutine(rutinaBoya);
+            rutinaBoya = StartCoroutine(TraerBoya());
+        }
+        else if (EstadoActual == Estado.EnMano) EstadoActual = Estado.EnSoporte;
+        CanaAgarrada?.Invoke(false);
+        rutinaCana = StartCoroutine(VolverAlSoporte());
+    }
+
+    IEnumerator VolverAlSoporte()
+    {
+        yield return null; // deja que XRGrabInteractable termine de soltarla
+        transform.SetParent(padreOriginal, true);
+        rb.isKinematic = true;
+        float distancia = Vector3.Distance(transform.position, soporte.position);
+        if (distancia > distanciaEncaje)
+        {
+            // Soltada lejos del soporte: vuelve sola en un momento.
+            Vector3 p0 = transform.position; Quaternion r0 = transform.rotation;
+            float dur = Mathf.Clamp(distancia * 0.25f, 0.3f, 0.8f);
+            for (float t = 0f; t < 1f; t += Time.deltaTime / dur)
+            {
+                float k = Mathf.SmoothStep(0f, 1f, t);
+                transform.SetPositionAndRotation(Vector3.Lerp(p0, soporte.position, k), Quaternion.Slerp(r0, soporte.rotation, k));
+                yield return null;
+            }
+        }
+        Encajar();
+        rutinaCana = null;
+    }
+
+    void Encajar()
+    {
+        transform.SetPositionAndRotation(soporte.position, soporte.rotation);
+    }
+
+    // ------------------------------------------------------------------ gatillo y gestos
+
+    void AlPulsarGatillo(ActivateEventArgs args)
+    {
+        gatillo = true;
+        muestras.Clear();
+        lanzamientoArmado = EstadoActual == Estado.EnMano;
+        recogidaArmada = EstadoActual == Estado.EnAgua;
+    }
+
+    void AlSoltarGatillo(DeactivateEventArgs args)
+    {
+        gatillo = false;
+        if (lanzamientoArmado && EstadoActual == Estado.EnMano) IntentarLanzar();
+        lanzamientoArmado = recogidaArmada = false;
+    }
+
+    void Update()
+    {
+        MedirPunta();
+        if (recogidaArmada && gatillo && EstadoActual == Estado.EnAgua && Time.time - tiempoAgua > 0.25f && GestoRecoger())
+            Recoger();
+    }
+
+    void LateUpdate()
+    {
+        ActualizarBoya();
+        DibujarSedal();
+    }
+
+    // Velocidad de la punta medida respecto al XR Origin, para que el teletransporte o caminar no cuenten como gesto.
+    void MedirPunta()
+    {
+        Transform referencia = origin ? origin.transform : null;
+        Vector3 local = referencia ? referencia.InverseTransformPoint(punta.position) : punta.position;
+        if (hayPuntaAnterior && Time.deltaTime > 0f)
+        {
+            Vector3 v = (local - puntaAnteriorLocal) / Time.deltaTime;
+            if (referencia) v = referencia.TransformDirection(v);
+            muestras.Add(new Muestra { t = Time.time, v = v });
+        }
+        puntaAnteriorLocal = local;
+        hayPuntaAnterior = true;
+        while (muestras.Count > 0 && Time.time - muestras[0].t > VentanaGesto) muestras.RemoveAt(0);
+    }
+
+    void IntentarLanzar()
+    {
+        // Busca el último tramo rápido del gesto (el golpe hacia delante, no el de echar la caña atrás).
+        int fin = -1;
+        for (int i = muestras.Count - 1; i >= 0; i--)
+            if (muestras[i].v.magnitude >= velocidadMinimaLanzar) { fin = i; break; }
+        if (fin < 0) { Vibrar(0.1f, 0.03f); Debug.Log("CanaPesca: gesto demasiado lento para lanzar."); return; }
+
+        Vector3 pico = muestras[fin].v;
+        for (int i = fin; i >= 0 && muestras[i].v.magnitude >= velocidadMinimaLanzar * 0.6f; i--)
+            if (muestras[i].v.magnitude > pico.magnitude) pico = muestras[i].v;
+
+        Vector3 horizontal = new Vector3(pico.x, 0f, pico.z);
+        if (horizontal.magnitude < pico.magnitude * 0.25f)
+        {
+            // Gesto casi vertical: usa hacia dónde apunta la caña.
+            horizontal = Vector3.ProjectOnPlane(punta.position - transform.position, Vector3.up);
+        }
+        Vector3 direccion = horizontal.normalized;
+        float distancia = Mathf.Clamp(pico.magnitude * metrosPorVelocidad, distanciaMinima, distanciaMaxima);
+        Vector3 destino = new Vector3(punta.position.x, nivelAgua, punta.position.z) + direccion * distancia;
+        Debug.Log($"CanaPesca: lanzamiento a {distancia:F1} m (punta a {pico.magnitude:F1} m/s).");
+    }
+
+    IEnumerator Lanzar(Vector3 destino, float distancia)
+    {
+        EstadoActual = Estado.Volando;
+        Vibrar(0.5f, 0.08f);
+        Sonar(audioCana, "ui_open_water_whoosh", 0.6f);
+
+        Vector3 inicio = boya.position;
+        float altura = 1.2f + distancia * 0.12f;
+        float dur = 0.45f + distancia * 0.045f;
+        for (float t = 0f; t < 1f; t += Time.deltaTime / dur)
+        {
+            if (EstadoActual != Estado.Volando) yield break;
+            Vector3 p = Vector3.Lerp(inicio, destino, t);
+            p.y = Mathf.Lerp(inicio.y, destino.y, t) + altura * 4f * t * (1f - t);
+            boya.position = p;
+            yield return null;
+        }
+        if (EstadoActual != Estado.Volando) yield break;
+
+        boya.position = destino;
+        if (HayAgua(destino))
+        {
+            EstadoActual = Estado.EnAgua;
+            tiempoAgua = Time.time;
+            Hundimiento = 0f;
+            Sonar(audioBoya, "ui_click_water", 0.9f);
+            Vibrar(0.2f, 0.05f);
+            rutinaBoya = null;
+            BoyaEnAgua?.Invoke(destino);
+        }
+        else
+        {
+            // Ha caído en tierra o en el barco: se recoge sola.
+            LanceCancelado?.Invoke();
+            yield return new WaitForSeconds(0.4f);
+            rutinaBoya = StartCoroutine(TraerBoya());
+        }
+    }
+
+    bool HayAgua(Vector3 punto)
+    {
+        var desde = new Vector3(punto.x, nivelAgua + 30f, punto.z);
+        foreach (var hit in Physics.RaycastAll(desde, Vector3.down, 60f, ~0, QueryTriggerInteraction.Ignore))
+        {
+            if (hit.collider.transform.IsChildOf(transform) || hit.collider.transform.IsChildOf(boya)) continue;
+            if (origin && hit.collider.transform.IsChildOf(origin.transform)) continue;
+            if (hit.point.y > nivelAgua + 0.05f) { Debug.Log("CanaPesca: la boya ha caído sobre " + hit.collider.name + ", no en el agua."); return false; }
+        }
+        return true;
+    }
+
+    bool GestoRecoger()
+    {
+        // Media de las últimas muestras (~50 ms) para no reaccionar a un temblor.
+        Vector3 v = Vector3.zero; int n = 0;
+        for (int i = muestras.Count - 1; i >= 0 && n < 4; i--, n++) v += muestras[i].v;
+        if (n == 0) return false;
+        v /= n;
+
+        Vector3 haciaJugador = (cabeza ? cabeza.transform.position : transform.position) - boya.position;
+        haciaJugador.y = 0f;
+        Vector3 tirar = (haciaJugador.normalized + Vector3.up).normalized;
+        return Vector3.Dot(v, tirar) >= velocidadMinimaRecoger || v.y >= velocidadMinimaRecoger * 1.2f;
+    }
+
+    void Recoger()
+    {
+        recogidaArmada = false;
+        Debug.Log("CanaPesca: gesto de recoger reconocido.");
+        Vibrar(0.6f, 0.12f);
+        Recogida?.Invoke();
+        if (rutinaBoya != null) StopCoroutine(rutinaBoya);
+        rutinaBoya = StartCoroutine(TraerBoya());
+    }
+
+    IEnumerator TraerBoya()
+    {
+        EstadoActual = Estado.Recogiendo;
+        Sonar(audioCana, "trailer_reel_splash", 0.7f);
+        Vector3 inicio = boya.position;
+        for (float t = 0f; t < 1f; t += Time.deltaTime / duracionRecogida)
+        {
+            if (EstadoActual != Estado.Recogiendo) yield break;
+            float k = Mathf.SmoothStep(0f, 1f, t);
+            Vector3 destino = punta.position + Vector3.down * largoColgando;
+            Vector3 p = Vector3.Lerp(inicio, destino, k);
+            p.y += Mathf.Sin(k * Mathf.PI) * 0.6f;
+            boya.position = p;
+            if (Agarrada && t < 0.9f) Vibrar(0.15f, 0.03f);
+            yield return null;
+        }
+        if (audioCana.isPlaying) audioCana.Stop();
+        if (EstadoActual == Estado.Recogiendo) EstadoActual = Agarrada ? Estado.EnMano : Estado.EnSoporte;
+        velocidadBoya = Vector3.zero;
+        Hundimiento = 0f;
+        rutinaBoya = null;
+    }
+
+    // ------------------------------------------------------------------ boya y sedal
+
+    void ActualizarBoya()
+    {
+        switch (EstadoActual)
+        {
+            case Estado.EnSoporte:
+            case Estado.EnMano:
+                // Cuelga de la punta con un poco de balanceo.
+                Vector3 objetivo = punta.position + Vector3.down * largoColgando;
+                boya.position = Vector3.SmoothDamp(boya.position, objetivo, ref velocidadBoya, 0.08f);
+                Vector3 desdePunta = boya.position - punta.position;
+                if (desdePunta.magnitude > largoColgando) boya.position = punta.position + desdePunta.normalized * largoColgando;
+                boya.rotation = Quaternion.Slerp(boya.rotation, Quaternion.FromToRotation(Vector3.up, -desdePunta.normalized), 0.3f);
+                break;
+            case Estado.EnAgua:
+                float oleaje = Mathf.Sin((Time.time - tiempoAgua) * 2.2f) * 0.008f;
+                Vector3 p = boya.position;
+                p.y = nivelAgua + oleaje - Hundimiento * 0.1f;
+                boya.position = p;
+                boya.rotation = Quaternion.Slerp(boya.rotation, Quaternion.identity, Time.deltaTime * 6f);
+                break;
+            case Estado.Volando:
+            case Estado.Recogiendo:
+                boya.rotation = Quaternion.Slerp(boya.rotation, Quaternion.identity, Time.deltaTime * 4f);
+                break;
+        }
+    }
+
+    void DibujarSedal()
+    {
+        Vector3 a = punta.position;
+        Vector3 b = boyaEnganche ? boyaEnganche.position : boya.position;
+        float distancia = Vector3.Distance(a, b);
+        float caida = EstadoActual == Estado.EnAgua ? Mathf.Min(distancia * 0.08f, 1.2f)
+                    : EstadoActual == Estado.Volando ? distancia * 0.03f : 0f;
+        Vector3 control = (a + b) * 0.5f + Vector3.down * caida;
+        if (EstadoActual == Estado.EnAgua) control.y = Mathf.Max(control.y, nivelAgua + 0.02f);
+        int n = sedal.positionCount;
+        for (int i = 0; i < n; i++)
+        {
+            float t = i / (float)(n - 1);
+            sedal.SetPosition(i, (1 - t) * (1 - t) * a + 2 * (1 - t) * t * control + t * t * b);
+        }
+    }
+
+    // ------------------------------------------------------------------ utilidades
+
+    /// <summary>Vibración en el mando que sujeta la caña (también la usa la tarea 4).</summary>
+    public void Vibrar(float intensidad, float duracion)
+    {
+        if (mano) mano.SendHapticImpulse(intensidad, duracion);
+    }
+
+    void Sonar(AudioSource fuente, string clip, float volumen)
+    {
+        var c = Resources.Load<AudioClip>("SereneLakeAudio/" + clip);
+        if (!c || !fuente) return;
+        fuente.clip = c;
+        fuente.volume = volumen;
+        fuente.Play();
+    }
+
+    static Transform Buscar(Transform raiz, string nombre)
+    {
+        if (!raiz) return null;
+        if (raiz.name == nombre) return raiz;
+        for (int i = 0; i < raiz.childCount; i++)
+        {
+            var t = Buscar(raiz.GetChild(i), nombre);
+            if (t) return t;
+        }
+        return null;
+    }
+}
