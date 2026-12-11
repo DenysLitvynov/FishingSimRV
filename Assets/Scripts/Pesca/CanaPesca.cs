@@ -165,9 +165,14 @@ public sealed class CanaPesca : MonoBehaviour
 
         // Grip en modo alternar: un toque coge la caña y otro la suelta, sin tener que
         // mantener pulsado el grip del Vive mientras se usa el gatillo para lanzar.
+        int mandos = 0;
         if (origin)
             foreach (var interactor in origin.GetComponentsInChildren<NearFarInteractor>(true))
+            {
                 interactor.selectActionTrigger = XRBaseInputInteractor.InputTriggerType.Toggle;
+                mandos++;
+            }
+        Debug.Log($"CanaPesca: grip en modo alternar (un toque coge, otro suelta) en {mandos} mandos.");
     }
 
     void OnDestroy()
@@ -251,6 +256,11 @@ public sealed class CanaPesca : MonoBehaviour
     {
         if (rutinaCana != null) { StopCoroutine(rutinaCana); rutinaCana = null; }
         mano = args.interactorObject as XRBaseInputInteractor;
+        if (mano && mano.selectActionTrigger != XRBaseInputInteractor.InputTriggerType.Toggle)
+        {
+            mano.selectActionTrigger = XRBaseInputInteractor.InputTriggerType.Toggle;
+            Debug.Log($"CanaPesca: la caña la ha cogido {mano.name}; se pasa su grip a modo alternar.");
+        }
         if (EstadoActual == Estado.EnSoporte) EstadoActual = Estado.EnMano;
         gatillo = false;
         hayPuntaAnterior = false;
