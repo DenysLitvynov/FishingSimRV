@@ -32,7 +32,7 @@ public sealed class CanaPesca : MonoBehaviour
 
     [Header("Lanzamiento")]
     [Tooltip("Velocidad mínima de la punta (m/s) para que el gesto cuente como lanzamiento.")]
-    [SerializeField] float velocidadMinimaLanzar = 2f;
+    [SerializeField] float velocidadMinimaLanzar = 1.5f;
     [SerializeField] float distanciaMinima = 4f;
     [SerializeField] float distanciaMaxima = 16f;
     [Tooltip("Metros de lanzamiento por cada m/s de la punta.")]
@@ -305,26 +305,67 @@ public sealed class CanaPesca : MonoBehaviour
 
     // ------------------------------------------------------------------ gatillo y gestos
 
-    void AlPulsarGatillo(ActivateEventArgs args)
+    // Los eventos de activar del interactable se usan como respaldo; el gatillo se lee
+    // directamente del mando en Update (LeerGatillo) para no depender de ellos.
+    void AlPulsarGatillo(ActivateEventArgs args) { if (!gatillo) PulsarGatillo(); }
+    void AlSoltarGatillo(DeactivateEventArgs args) { if (gatillo && !LeerGatillo(true)) SoltarGatillo(); }
+
+    void PulsarGatillo()
     {
         gatillo = true;
         muestras.Clear();
         lanzamientoArmado = EstadoActual == Estado.EnMano;
         recogidaArmada = EstadoActual == Estado.EnAgua;
+        if (lanzamientoArmado || recogidaArmada) Vibrar(0.12f, 0.03f); // aviso: gatillo detectado
     }
 
-    void AlSoltarGatillo(DeactivateEventArgs args)
+    void SoltarGatillo()
     {
         gatillo = false;
         if (lanzamientoArmado && EstadoActual == Estado.EnMano) IntentarLanzar();
         lanzamientoArmado = recogidaArmada = false;
     }
 
+    bool LeerGatillo(bool pulsadoAntes)
+    {
+        if (!mano) return false;
+        var lector = mano.activateInput;
+        if (lector == null) return false;
+        float valor = lector.ReadValue();
+        // Histéresis: se pulsa a partir de 0,55 y se suelta por debajo de 0,3.
+        return lector.ReadIsPerformed() || valor > (pulsadoAntes ? 0.3f : 0.55f);
+    }
+
     void Update()
     {
         MedirPunta();
+        if (Agarrada)
+        {
+            bool pulsado = LeerGatillo(gatillo);
+            if (pulsado && !gatillo) PulsarGatillo();
+            else if (!pulsado && gatillo) SoltarGatillo();
+        }
+        // Con el gatillo pulsado, el lanzamiento sale solo al terminar el golpe de caña,
+        // aunque el jugador tarde en soltar el gatillo.
+        if (lanzamientoArmado && gatillo && EstadoActual == Estado.EnMano && GolpeTerminado())
+            IntentarLanzar();
         if (recogidaArmada && gatillo && EstadoActual == Estado.EnAgua && Time.time - tiempoAgua > 0.25f && GestoRecoger())
             Recoger();
+    }
+
+    // El golpe ha terminado si hubo un pico rápido y la punta ya ha frenado claramente.
+    bool GolpeTerminado()
+    {
+        if (muestras.Count < 4) return false;
+        Vector3 picoV = Vector3.zero;
+        foreach (var m in muestras) if (m.v.sqrMagnitude > picoV.sqrMagnitude) picoV = m.v;
+        float pico = picoV.magnitude;
+        if (pico < velocidadMinimaLanzar * 1.4f) return false;
+        // Solo el golpe hacia delante (hacia donde mira el jugador), no el de echar la caña atrás.
+        Vector3 delante = cabeza ? Vector3.ProjectOnPlane(cabeza.transform.forward, Vector3.up).normalized : transform.forward;
+        if (Vector3.Dot(picoV, delante) < pico * 0.3f) return false;
+        float actual = (muestras[muestras.Count - 1].v.magnitude + muestras[muestras.Count - 2].v.magnitude) * 0.5f;
+        return actual < pico * 0.35f;
     }
 
     void LateUpdate()
@@ -369,8 +410,17 @@ public sealed class CanaPesca : MonoBehaviour
         }
         Vector3 direccion = horizontal.normalized;
         float distancia = Mathf.Clamp(pico.magnitude * metrosPorVelocidad, distanciaMinima, distanciaMaxima);
-        Vector3 destino = new Vector3(punta.position.x, nivelAgua, punta.position.z) + direccion * distancia;
+        Vector3 origenAgua = new Vector3(punta.position.x, nivelAgua, punta.position.z);
+        Vector3 destino = origenAgua + direccion * distancia;
+        // Si cae en tierra, la acerca hasta el primer punto con agua en esa dirección.
+        while (!HayAgua(destino) && distancia > 2.5f)
+        {
+            distancia -= 1f;
+            destino = origenAgua + direccion * distancia;
+        }
         Debug.Log($"CanaPesca: lanzamiento a {distancia:F1} m (punta a {pico.magnitude:F1} m/s).");
+        lanzamientoArmado = false;
+        rutinaBoya = StartCoroutine(Lanzar(destino, distancia));
     }
 
     IEnumerator Lanzar(Vector3 destino, float distancia)
