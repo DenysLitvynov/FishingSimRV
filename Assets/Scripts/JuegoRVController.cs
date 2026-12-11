@@ -200,7 +200,7 @@ public sealed class JuegoRVController : MonoBehaviour
         hintGroup.interactable = false;
         hintGroup.blocksRaycasts = false;
         MakeText(root.transform, "Controles",
-            "Joystick izquierdo: caminar\nJoystick derecho: teletransportarte y girar\nGrip: coger la caña  ·  Gatillo + gesto: lanzar\nCon la boya en el agua, gatillo y tira hacia atrás: recoger",
+            "Joystick izquierdo: caminar\nJoystick derecho: teletransportarte y girar\nGrip: coger / soltar la caña  ·  Gatillo + gesto: lanzar\nCon la boya en el agua, gatillo y tira hacia atrás: recoger",
             new Vector2(0f, 40f), new Vector2(950f, 250f), 38f);
         MakeText(root.transform, "Salir",
             "Mira tu mando izquierdo para volver al menú",

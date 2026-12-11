@@ -162,6 +162,12 @@ public sealed class CanaPesca : MonoBehaviour
         if (cuerpo)
             foreach (var c in GetComponentsInChildren<Collider>(true))
                 Physics.IgnoreCollision(cuerpo, c, true);
+
+        // Grip en modo alternar: un toque coge la caña y otro la suelta, sin tener que
+        // mantener pulsado el grip del Vive mientras se usa el gatillo para lanzar.
+        if (origin)
+            foreach (var interactor in origin.GetComponentsInChildren<NearFarInteractor>(true))
+                interactor.selectActionTrigger = XRBaseInputInteractor.InputTriggerType.Toggle;
     }
 
     void OnDestroy()
