@@ -1,3 +1,4 @@
+using FishingRV.UI;
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
@@ -27,6 +28,9 @@ public sealed class MenuRVController : MonoBehaviour
     [SerializeField] Sprite trailerButtonArtwork;
     [SerializeField] Sprite instructionsButtonArtwork;
     [SerializeField] Sprite backButtonArtwork;
+
+    [Header("Pizarra 3D del Sprint 3B")]
+    [SerializeField] BlackboardTutorialUI worldTutorial;
 
     [Header("Destinos")]
     [SerializeField] VideoClip introClip;
@@ -91,7 +95,14 @@ public sealed class MenuRVController : MonoBehaviour
             }
         }
         BuildVideoControls();
-        BuildInstructionsPanel();
+        if (worldTutorial)
+        {
+            worldTutorial.CloseRequested.AddListener(CloseInstructions);
+            worldTutorial.PlayRequested.AddListener(PlayFromWorldTutorial);
+            worldTutorial.PageChanged.AddListener(MenuRVAudio.Click);
+            worldTutorial.Hide();
+        }
+        else BuildInstructionsPanel();
     }
 
     IEnumerator Start()
@@ -115,7 +126,7 @@ public sealed class MenuRVController : MonoBehaviour
         {
             if (keyboard.rKey.wasPressedThisFrame)
             {
-                if (instructionsOpen) AlignAuxiliaryPanel(instructionsCanvas, 0f);
+                if (instructionsOpen && instructionsCanvas) AlignAuxiliaryPanel(instructionsCanvas, 0f);
                 else if (videoMode) PlaceVideoControlsAtFeet();
                 else PlacePanel(menuCanvas, 0f);
             }
@@ -220,8 +231,16 @@ public sealed class MenuRVController : MonoBehaviour
         MenuRVAudio.InstructionsSelected();
         instructionsOpen = true;
         SetMenuVisible(false);
-        AlignAuxiliaryPanel(instructionsCanvas, 0f);
-        instructionsCanvas.gameObject.SetActive(true);
+        if (worldTutorial)
+        {
+            worldTutorial.ShowFirstPage();
+            worldTutorial.Show();
+        }
+        else
+        {
+            AlignAuxiliaryPanel(instructionsCanvas, 0f);
+            instructionsCanvas.gameObject.SetActive(true);
+        }
     }
 
     public void CloseInstructions()
@@ -229,10 +248,20 @@ public sealed class MenuRVController : MonoBehaviour
         if (!instructionsOpen) return;
         instructionsOpen = false;
         MenuRVAudio.MenuButtonClick();
-        instructionsCanvas.gameObject.SetActive(false);
+        if (worldTutorial) worldTutorial.Hide();
+        if (instructionsCanvas) instructionsCanvas.gameObject.SetActive(false);
         SetMenuVisible(true);
         PlacePanel(menuCanvas, 0f);
         SetInstruction(DefaultInstruction);
+    }
+
+    void PlayFromWorldTutorial()
+    {
+        if (!instructionsOpen || loadingGame || videoMode) return;
+        instructionsOpen = false;
+        if (worldTutorial) worldTutorial.Hide();
+        SetMenuVisible(true);
+        OpenGame();
     }
 
     IEnumerator LoadGame()
@@ -653,6 +682,12 @@ public sealed class MenuRVController : MonoBehaviour
 
     void OnDestroy()
     {
+        if (worldTutorial)
+        {
+            worldTutorial.CloseRequested.RemoveListener(CloseInstructions);
+            worldTutorial.PlayRequested.RemoveListener(PlayFromWorldTutorial);
+            worldTutorial.PageChanged.RemoveListener(MenuRVAudio.Click);
+        }
         if (player)
         {
             player.prepareCompleted -= OnVideoPrepared;

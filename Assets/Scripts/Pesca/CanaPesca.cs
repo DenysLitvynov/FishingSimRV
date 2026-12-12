@@ -365,6 +365,8 @@ public sealed class CanaPesca : MonoBehaviour
         float distancia = Mathf.Clamp(pico.magnitude * metrosPorVelocidad, distanciaMinima, distanciaMaxima);
         Vector3 destino = new Vector3(punta.position.x, nivelAgua, punta.position.z) + direccion * distancia;
         Debug.Log($"CanaPesca: lanzamiento a {distancia:F1} m (punta a {pico.magnitude:F1} m/s).");
+        if (rutinaBoya != null) StopCoroutine(rutinaBoya);
+        rutinaBoya = StartCoroutine(Lanzar(destino, distancia));
     }
 
     IEnumerator Lanzar(Vector3 destino, float distancia)

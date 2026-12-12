@@ -19,6 +19,11 @@ public sealed class JuegoRVController : MonoBehaviour
     [SerializeField] TMP_FontAsset font;
     [SerializeField] string menuSceneName = "Menu";
 
+    [Header("Compatibilidad con la UI del Sprint 3A")]
+    [SerializeField] bool createLegacyWristMenu = true;
+    [SerializeField] bool showLegacyHint = true;
+    [SerializeField] bool escapeReturnsToMenu = true;
+
     [Header("Botón de muñeca")]
     [SerializeField] Vector3 wristOffset = new Vector3(0f, 0.055f, -0.03f);
     [SerializeField, Range(5f, 45f)] float lookAngle = 28f;
@@ -54,8 +59,8 @@ public sealed class JuegoRVController : MonoBehaviour
             teleportation = origin.GetComponentInChildren<TeleportationProvider>(true);
             if (!leftController) leftController = FindChild(origin.transform, "Left Controller");
         }
-        BuildWristMenu();
-        BuildHint();
+        if (createLegacyWristMenu) BuildWristMenu();
+        if (showLegacyHint) BuildHint();
     }
 
     IEnumerator Start()
@@ -73,7 +78,7 @@ public sealed class JuegoRVController : MonoBehaviour
     void Update()
     {
         var keyboard = Keyboard.current;
-        if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame) ReturnToMenu();
+        if (escapeReturnsToMenu && keyboard != null && keyboard.escapeKey.wasPressedThisFrame) ReturnToMenu();
 
         UpdateWristVisibility();
         CheckFall();
@@ -88,7 +93,7 @@ public sealed class JuegoRVController : MonoBehaviour
             return;
         }
         leaving = true;
-        exitButton.interactable = false;
+        if (exitButton) exitButton.interactable = false;
         StartCoroutine(LoadMenu());
     }
 
@@ -194,17 +199,17 @@ public sealed class JuegoRVController : MonoBehaviour
 
     void BuildHint()
     {
-        var root = MakeCanvas("Aviso de controles", new Vector2(980f, 370f), 0.0011f, out hintCanvas);
+        var root = MakeCanvas("Aviso de controles", new Vector2(980f, 250f), 0.0011f, out hintCanvas);
         hintGroup = root.AddComponent<CanvasGroup>();
         hintGroup.alpha = 0f;
         hintGroup.interactable = false;
         hintGroup.blocksRaycasts = false;
         MakeText(root.transform, "Controles",
-            "Joystick izquierdo: caminar\nJoystick derecho: teletransportarte y girar\nGrip: coger la caña  ·  Gatillo + gesto: lanzar\nCon la boya en el agua, gatillo y tira hacia atrás: recoger",
-            new Vector2(0f, 40f), new Vector2(950f, 250f), 38f);
+            "Joystick izquierdo: caminar\nJoystick derecho: teletransportarte y girar",
+            new Vector2(0f, 38f), new Vector2(930f, 120f), 44f);
         MakeText(root.transform, "Salir",
             "Mira tu mando izquierdo para volver al menú",
-            new Vector2(0f, -145f), new Vector2(930f, 56f), 34f).color = new Color(0.55f, 0.86f, 0.9f);
+            new Vector2(0f, -74f), new Vector2(930f, 56f), 36f).color = new Color(0.55f, 0.86f, 0.9f);
         root.SetActive(false);
     }
 
