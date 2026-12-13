@@ -20,6 +20,12 @@ namespace FishingRV.UI
         [SerializeField] Button restartButton;
         [SerializeField] Button exitButton;
 
+        [Header("Colocación al abrir: fija en el mundo después de ese instante")]
+        [SerializeField] Camera viewerCamera;
+        [SerializeField, Range(1f, 2f)] float openingDistance = 1.5f;
+        [SerializeField] float verticalOffset = -0.15f;
+        [SerializeField] bool positionOnOpen = true;
+
         [Header("Opcional: acción Button del mando, habilitada por el sistema de input")]
         [SerializeField] InputActionReference togglePauseAction;
 
@@ -62,6 +68,9 @@ namespace FishingRV.UI
 
         public void SetPaused(bool paused)
         {
+            // Una confirmación repetida no mueve el panel: solo se coloca en
+            // la transición cerrado -> abierto, nunca en Update/LateUpdate.
+            if (paused && !IsPaused && positionOnOpen) PositionInFrontOfViewer();
             IsPaused = paused;
             if (panelRoot) panelRoot.SetActive(paused);
             if (openPauseButton) openPauseButton.interactable = !paused;
@@ -71,6 +80,33 @@ namespace FishingRV.UI
                 gameplayGroup.interactable = !paused;
                 gameplayGroup.blocksRaycasts = !paused;
             }
+        }
+
+        /// <summary>
+        /// Posicionamiento visual puntual, sin hacer al panel hijo de la cámara.
+        /// Usa solo el rumbo horizontal: no hereda la inclinación ni el roll del visor.
+        /// </summary>
+        public void PositionInFrontOfViewer()
+        {
+            if (!panelRoot) return;
+            var camera = viewerCamera;
+            if (!camera)
+            {
+                var canvas = panelRoot.GetComponent<Canvas>();
+                camera = canvas && canvas.worldCamera ? canvas.worldCamera : Camera.main;
+            }
+            if (!camera) return;
+            var head = camera.transform;
+            var forward = Vector3.ProjectOnPlane(head.forward, Vector3.up);
+            // Si el jugador mira verticalmente, su eje derecho conserva el rumbo.
+            if (forward.sqrMagnitude < 0.0001f)
+                forward = Vector3.Cross(Vector3.ProjectOnPlane(head.right, Vector3.up), Vector3.up);
+            if (forward.sqrMagnitude < 0.0001f) forward = Vector3.forward;
+            forward.Normalize();
+            float distance = Mathf.Clamp(openingDistance, 1f, 2f);
+            panelRoot.transform.SetPositionAndRotation(
+                head.position + forward * distance + Vector3.up * verticalOffset,
+                Quaternion.LookRotation(forward, Vector3.up));
         }
 
         public void RequestToggle()

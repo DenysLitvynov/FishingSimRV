@@ -1,0 +1,60 @@
+using System;
+using FishingRV.UI;
+using TMPro;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.XR.Interaction.Toolkit.UI;
+
+namespace FishingRV.UI.Editor
+{
+    /// <summary>Comprobación de importación real disponible en vuestro editor Unity.</summary>
+    public static class T007T008PrefabChecks
+    {
+        [MenuItem("Tools/Serene Lake RV/Sprint 3B/5 - Validar prefabs T007 y T008")]
+        public static void ValidatePrefabs()
+        {
+            int errors = 0;
+            foreach (string name in new[] { "UI_Juego_WorldSpace", "Pizarra_Tutorial_3D" })
+            {
+                string path = "Assets/Sprint3BUI/Prefabs/" + name + ".prefab";
+                GameObject root = null;
+                try
+                {
+                    root = PrefabUtility.LoadPrefabContents(path);
+                    if (Mathf.Abs(root.transform.localScale.x - 1f) > 0.001f
+                        || Mathf.Abs(root.transform.localScale.y - 1f) > 0.001f
+                        || Mathf.Abs(root.transform.localScale.z - 1f) > 0.001f)
+                        Report(name + ": la raíz debe tener escala 1.", ref errors);
+                    foreach (var canvas in root.GetComponentsInChildren<Canvas>(true))
+                    {
+                        if (canvas.renderMode != RenderMode.WorldSpace)
+                            Report(canvas.name + ": falta World Space.", ref errors);
+                        if (!canvas.GetComponent<TrackedDeviceGraphicRaycaster>())
+                            Report(canvas.name + ": falta TrackedDeviceGraphicRaycaster.", ref errors);
+                        if (Mathf.Abs(canvas.transform.localScale.x - 0.0015f) > 0.00001f)
+                            Report(canvas.name + ": escala del Canvas inesperada.", ref errors);
+                    }
+                    foreach (var label in root.GetComponentsInChildren<TMP_Text>(true))
+                    {
+                        if (!label.font) Report(label.name + ": falta el font asset TMP.", ref errors);
+                        if (label.fontSize < 30) Report(label.name + ": tamaño inferior a 30.", ref errors);
+                    }
+                    if (name == "UI_Juego_WorldSpace"
+                        && (!root.GetComponent<GameWorldUI>() || !root.GetComponent<PauseMenuWorldUI>()))
+                        Report(name + ": faltan los controladores T007.", ref errors);
+                    var tutorial = root.GetComponent<BlackboardTutorialUI>();
+                    if (name == "Pizarra_Tutorial_3D" && (!tutorial || tutorial.PageCount != 4))
+                        Report(name + ": deben existir cuatro páginas.", ref errors);
+                    if (GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(root) > 0)
+                        Report(name + ": hay un script perdido en la raíz.", ref errors);
+                }
+                catch (Exception exception) { Report(path + ": " + exception.Message, ref errors); }
+                finally { if (root) PrefabUtility.UnloadPrefabContents(root); }
+            }
+            if (errors == 0) Debug.Log("Prefabs T007/T008 importados correctamente. Comprueba después Play, mandos y lectura en casco.");
+            else Debug.LogError("Comprobación T007/T008: " + errors + " error(es).");
+        }
+
+        static void Report(string message, ref int count) { count++; Debug.LogError(message); }
+    }
+}

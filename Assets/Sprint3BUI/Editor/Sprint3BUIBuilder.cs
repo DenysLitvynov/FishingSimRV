@@ -26,8 +26,14 @@ namespace FishingRV.UI.Editor
         [MenuItem(Menu + "1 - Crear UI de pesca en esta escena")]
         public static void CreateGameUI()
         {
-            if (!CanEdit("UI_Pesca_World")) return;
-            var root = Root("UI_Pesca_World");
+            if (!CanEdit("UI_Juego_WorldSpace")) return;
+            if (TryInstantiatePreparedPrefab("UI_Juego_WorldSpace", out var prepared))
+            {
+                DisableLegacyVisuals();
+                Finish(prepared);
+                return;
+            }
+            var root = Root("UI_Juego_WorldSpace");
             var view = root.AddComponent<GameWorldUI>();
             var pause = root.AddComponent<PauseMenuWorldUI>();
             var cameraBinder = root.AddComponent<WorldUICameraBinder>();
@@ -91,8 +97,13 @@ namespace FishingRV.UI.Editor
         [MenuItem(Menu + "2 - Crear pizarra provisional en esta escena")]
         public static void CreateBlackboard()
         {
-            if (!CanEdit("PizarraTutorial")) return;
-            var root = Root("PizarraTutorial");
+            if (!CanEdit("Pizarra_Tutorial_3D")) return;
+            if (TryInstantiatePreparedPrefab("Pizarra_Tutorial_3D", out var prepared))
+            {
+                Finish(prepared);
+                return;
+            }
+            var root = Root("Pizarra_Tutorial_3D");
             var visuals = Child("VisualesPizarra", root.transform);
             var model = GameObject.CreatePrimitive(PrimitiveType.Cube);
             model.name = "ModeloProvisional";
@@ -135,7 +146,7 @@ namespace FishingRV.UI.Editor
             var root = new GameObject("EditorOnly_UI_Mock");
             root.tag = "EditorOnly";
             Undo.RegisterCreatedObjectUndo(root, "Crear mock de UI");
-            var mock = root.AddComponent<WorldUIEditorMock>();
+            var mock = root.AddComponent<GameUIMockTester>();
             root.AddComponent<WorldUIEditorMouse>();
             Set(mock, "gameUI", InScene<GameWorldUI>());
             Set(mock, "pauseUI", InScene<PauseMenuWorldUI>());
@@ -166,6 +177,7 @@ namespace FishingRV.UI.Editor
                 while (iterator.NextVisible(true))
                     if (iterator.propertyType == SerializedPropertyType.ObjectReference
                         && iterator.name != "m_Script" && iterator.name != "togglePauseAction"
+                        && iterator.name != "viewerCamera"
                         && iterator.objectReferenceValue == null)
                         Error(component.name + ": falta " + iterator.propertyPath, ref errors);
                 foreach (var canvas in component.GetComponentsInChildren<Canvas>(true))
@@ -203,6 +215,29 @@ namespace FishingRV.UI.Editor
             Selection.activeGameObject = existing.gameObject;
             Debug.LogWarning("Ya existe " + rootName + ". Se ha seleccionado; no se ha duplicado.");
             return false;
+        }
+
+        static bool TryInstantiatePreparedPrefab(string name, out GameObject instance)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/Sprint3BUI/Prefabs/" + name + ".prefab");
+            instance = null;
+            if (!prefab) return false;
+            instance = PrefabUtility.InstantiatePrefab(prefab, SceneManager.GetActiveScene()) as GameObject;
+            if (!instance) return false;
+            Undo.RegisterCreatedObjectUndo(instance, "Instanciar " + name);
+            var camera = SceneCamera();
+            var forward = camera ? Vector3.ProjectOnPlane(camera.transform.forward, Vector3.up) : Vector3.forward;
+            if (forward.sqrMagnitude < 0.01f) forward = Vector3.forward;
+            forward.Normalize();
+            float heightOffset = name == "UI_Juego_WorldSpace" ? -0.35f : 0f;
+            instance.transform.SetPositionAndRotation(
+                (camera ? camera.transform.position : new Vector3(0, 1.4f, 0))
+                    + forward * 1.6f + Vector3.up * heightOffset,
+                Quaternion.LookRotation(forward, Vector3.up));
+            var binder = instance.GetComponent<WorldUICameraBinder>();
+            if (binder) binder.BindCamera();
+            return true;
         }
 
         static GameObject Root(string name)

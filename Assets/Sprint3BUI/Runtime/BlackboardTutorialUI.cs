@@ -66,7 +66,7 @@ namespace FishingRV.UI
                 "Común: <b>10</b> · Poco común: <b>20</b> puntos.\n"
                 + "Raro: <b>40</b> · Épico: <b>60</b> puntos.\n"
                 + "Legendario: <b>100</b> puntos.\n\n"
-                + "<b>Objetivos:</b> nivel 1, 100 puntos; nivel 2, 180; nivel 3, 350.\n\n"
+                + "Cada captura añade los puntos de su rareza al total de la partida.\n\n"
                 + "Cuanto más raro es el pez, menos tiempo tienes para recoger. "
                 + "Los peces escapados no suman puntos.")
         };
