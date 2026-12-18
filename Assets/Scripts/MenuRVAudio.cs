@@ -220,14 +220,15 @@ public sealed class MenuRVAudio : MonoBehaviour
     {
         music.mute = muted;
         ambient.mute = muted;
-        ui.mute = muted;
+        // Los botones del tráiler conservan el mismo clic que el menú.
+        ui.mute = false;
         effects.mute = muted && muteEffectsToo;
 
         if (muted)
         {
             // Opcional: corta lo que ya estuviera sonando en esos canales
             music.Stop();
-            ui.Stop();
+            // Deja terminar el clic que acaba de abrir el tráiler.
             effects.Stop();
             // Si quieres que ambient siga reproduciéndose en silencio para no perder el loop:
             // ambient.mute = true; (no hace falta Stop())

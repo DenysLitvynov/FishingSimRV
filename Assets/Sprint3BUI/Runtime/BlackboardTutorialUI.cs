@@ -57,11 +57,11 @@ namespace FishingRV.UI
                 + "Si recoges antes o demasiado tarde, el pez escapa. "
                 + "Al acabar el nivel verás si puedes avanzar o repetir."),
             new TutorialPage("Rarezas de los peces",
-                "<color=#D0D5D8><b>GRIS</b></color> · Común · Perca\n\n"
-                + "<color=#9BE0AB><b>VERDE</b></color> · Poco común · Trucha\n\n"
-                + "<color=#91CBFF><b>AZUL</b></color> · Raro · Black bass\n\n"
-                + "<color=#D8B5FF><b>VIOLETA</b></color> · Épico · Lucio\n\n"
-                + "<color=#FFE09A><b>DORADO</b></color> · Legendario · Siluro gigante"),
+                "<color=#4D5960><b>GRIS</b></color> · Común · Perca\n\n"
+                + "<color=#23753D><b>VERDE</b></color> · Poco común · Trucha\n\n"
+                + "<color=#1F5F9E><b>AZUL</b></color> · Raro · Black bass\n\n"
+                + "<color=#7139A4><b>VIOLETA</b></color> · Épico · Lucio\n\n"
+                + "<color=#8B5710><b>DORADO</b></color> · Legendario · Siluro gigante"),
             new TutorialPage("Puntos y progresión",
                 "Común: <b>10</b> · Poco común: <b>20</b> puntos.\n"
                 + "Raro: <b>40</b> · Épico: <b>60</b> puntos.\n"
@@ -83,6 +83,7 @@ namespace FishingRV.UI
 
         void OnEnable()
         {
+            WorldUIStyle.ApplyView(gameObject);
             if (previousButton) previousButton.onClick.AddListener(PreviousPage);
             if (nextButton) nextButton.onClick.AddListener(NextPage);
             if (closeButton) closeButton.onClick.AddListener(RequestClose);

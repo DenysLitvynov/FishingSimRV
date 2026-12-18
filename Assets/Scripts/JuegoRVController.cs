@@ -1,3 +1,4 @@
+using FishingRV.UI;
 using System.Collections;
 using TMPro;
 using Unity.XR.CoreUtils;
@@ -36,7 +37,7 @@ public sealed class JuegoRVController : MonoBehaviour
     [SerializeField] float fallDistance = 1.2f;
 
     const int UILayer = 5;
-    static readonly Color PanelColor = new Color(0.025f, 0.06f, 0.09f, 0.98f);
+    static readonly Color PanelColor = WorldUIStyle.Panel;
 
     XROrigin origin;
     Camera headCamera;
@@ -95,6 +96,27 @@ public sealed class JuegoRVController : MonoBehaviour
         leaving = true;
         if (exitButton) exitButton.interactable = false;
         StartCoroutine(LoadMenu());
+    }
+
+    // Navegación de la escena, externa a las vistas pasivas T007.
+    // T005 puede sustituir esta conexión por su reinicio autoritativo.
+    public void RestartGame()
+    {
+        if (leaving) return;
+        string destination = gameObject.scene.name;
+        if (!Application.CanStreamedLevelBeLoaded(destination))
+        {
+            Debug.LogError("Añade " + destination + " a Build Profiles > Scene List.", this);
+            return;
+        }
+        leaving = true;
+        StartCoroutine(ReloadGame(destination));
+    }
+
+    IEnumerator ReloadGame(string destination)
+    {
+        yield return null;
+        SceneManager.LoadSceneAsync(destination, LoadSceneMode.Single);
     }
 
     IEnumerator LoadMenu()
@@ -245,18 +267,9 @@ public sealed class JuegoRVController : MonoBehaviour
         root.GetComponent<Image>().color = Color.white;
         var button = root.GetComponent<Button>();
         button.targetGraphic = root.GetComponent<Image>();
-        var colors = button.colors;
-        colors.normalColor = new Color(0.04f, 0.29f, 0.38f);
-        colors.highlightedColor = new Color(0.04f, 0.43f, 0.48f);
-        colors.selectedColor = colors.normalColor;
-        colors.pressedColor = new Color(0.02f, 0.19f, 0.25f);
-        colors.disabledColor = new Color(0.15f, 0.19f, 0.22f);
-        button.colors = colors;
-        var navigation = button.navigation;
-        navigation.mode = Navigation.Mode.None;
-        button.navigation = navigation;
         button.onClick.AddListener(() => { MenuRVAudio.Click(); action(); });
         MakeText(root.transform, "Texto", title, Vector2.zero, size - new Vector2(12f, 4f), 36f);
+        WorldUIStyle.ApplyButton(button, title, font);
         root.AddComponent<MenuRVButtonHover>();
         return button;
     }
@@ -274,7 +287,7 @@ public sealed class JuegoRVController : MonoBehaviour
         label.font = font ? font : TMP_Settings.defaultFontAsset;
         label.text = text;
         label.fontSize = fontSize;
-        label.color = Color.white;
+        WorldUIStyle.ApplyText(label);
         label.alignment = TextAlignmentOptions.Center;
         label.raycastTarget = false;
         return label;

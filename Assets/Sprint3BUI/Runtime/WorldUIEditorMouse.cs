@@ -1,8 +1,10 @@
 #if UNITY_EDITOR
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.XR;
 using UnityEngine.UI;
 using UnityEngine.XR.Interaction.Toolkit.UI;
 
@@ -11,7 +13,9 @@ namespace FishingRV.UI
     /// <summary>
     /// Prueba de Buttons World Space con ratón, incluso si OpenXR está activo.
     /// Solo editor. Desactiva únicamente el ratón del módulo XR para evitar
-    /// clics duplicados; conserva su entrada de mandos. El objeto es EditorOnly.
+    /// clics duplicados. Con mandos reales o simulados NO inyecta otro clic bajo
+    /// el cursor sobre el mundo: solo permite usar el ratón en el HUD del
+    /// simulador. Los paneles del juego corresponden al rayo y al gatillo.
     /// </summary>
     [DefaultExecutionOrder(-1100)]
     public sealed class WorldUIEditorMouse : MonoBehaviour
@@ -26,6 +30,7 @@ namespace FishingRV.UI
         PointerEventData pointer;
         GameObject hovering;
         GameObject pressed;
+        static readonly List<RaycastResult> overlayHits = new List<RaycastResult>();
 
         void Reset() { gameObject.tag = "EditorOnly"; }
 
@@ -61,7 +66,7 @@ namespace FishingRV.UI
             if (!focused || focused.GetType().Name != "GameView") { ClearPointer(); return; }
 
             pointer.position = Mouse.current.position.ReadValue();
-            var result = FindGraphic(pointer.position);
+            var result = FindGraphic(pointer, !HasControllerDevice());
             pointer.pointerCurrentRaycast = result;
             var target = result.gameObject
                 ? ExecuteEvents.GetEventHandler<IPointerClickHandler>(result.gameObject) : null;
@@ -93,20 +98,42 @@ namespace FishingRV.UI
             }
         }
 
-        static RaycastResult FindGraphic(Vector2 screenPosition)
+        static RaycastResult FindGraphic(PointerEventData data, bool allowWorldSpace)
         {
+            Vector2 screenPosition = data.position;
             RaycastResult best = default;
             int bestOrder = int.MinValue;
             foreach (var canvas in FindObjectsByType<Canvas>(FindObjectsSortMode.None))
             {
-                if (canvas.renderMode != RenderMode.WorldSpace) continue;
+                if (canvas.renderMode != RenderMode.WorldSpace)
+                {
+                    // El selector de dispositivos del simulador es Screen Space.
+                    // Puede recibir ratón aunque la UI del mundo use mandos.
+                    var overlayRaycaster = canvas.GetComponent<GraphicRaycaster>();
+                    if (!overlayRaycaster || !overlayRaycaster.isActiveAndEnabled) continue;
+                    overlayHits.Clear();
+                    overlayRaycaster.Raycast(data, overlayHits);
+                    foreach (var hit in overlayHits)
+                    {
+                        if (!hit.gameObject) continue;
+                        if (bestOrder != int.MaxValue || hit.sortingOrder > best.sortingOrder
+                            || (hit.sortingOrder == best.sortingOrder && hit.depth > best.depth)) best = hit;
+                        bestOrder = int.MaxValue;
+                    }
+                    continue;
+                }
+                if (!allowWorldSpace || bestOrder == int.MaxValue) continue;
                 var raycaster = canvas.GetComponent<TrackedDeviceGraphicRaycaster>();
                 if (!raycaster || !raycaster.isActiveAndEnabled) continue;
                 var camera = canvas.worldCamera ? canvas.worldCamera : Camera.main;
                 if (!camera || !camera.pixelRect.Contains(screenPosition)) continue;
                 Ray ray = camera.ScreenPointToRay(screenPosition);
-                foreach (var graphic in GraphicRegistry.GetGraphicsForCanvas(canvas))
+                // uGUI puede devolver un IndexedSet cuyo GetEnumerator lanza
+                // NotImplementedException. Count y el indexador sí están implementados.
+                var graphics = GraphicRegistry.GetGraphicsForCanvas(canvas);
+                for (int graphicIndex = 0; graphicIndex < graphics.Count; graphicIndex++)
                 {
+                    var graphic = graphics[graphicIndex];
                     if (!graphic || !graphic.isActiveAndEnabled || !graphic.raycastTarget
                         || graphic.depth < 0 || graphic.canvasRenderer.cull) continue;
                     if (raycaster.ignoreReversedGraphics && Vector3.Dot(ray.direction, graphic.transform.forward) <= 0f)
@@ -133,6 +160,13 @@ namespace FishingRV.UI
                 }
             }
             return best;
+        }
+
+        static bool HasControllerDevice()
+        {
+            foreach (var device in InputSystem.devices)
+                if (device is XRController && device.enabled) return true;
+            return false;
         }
 
         void ClearPointer()

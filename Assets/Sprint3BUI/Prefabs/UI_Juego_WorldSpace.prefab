@@ -411,11 +411,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: null
   m_Material:
     fileID: 0
-  m_Color:
-    r: 0.07058823529411765
-    g: 0.1568627450980392
-    b: 0.17254901960784313
-    a: 0.94
+  m_Color: {r: 1.0, g: 1.0, b: 1.0, a: 0.96}
   m_RaycastTarget: 1
   m_RaycastPadding:
     x: 0
@@ -426,9 +422,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite:
-    fileID: 0
-  m_Type: 0
+  m_Sprite: {fileID: 21300000, guid: cb5401c7aabd566f82597e81003690fa, type: 3}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -436,7 +431,7 @@ MonoBehaviour:
   m_FillClockwise: 1
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
+  m_PixelsPerUnitMultiplier: 3
 --- !u!1 &3100000024
 GameObject:
   m_ObjectHideFlags: 0
@@ -488,10 +483,14 @@ CanvasRenderer:
 --- !u!114 &3100000027
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3100000024}
+  m_CorrespondingSourceObject:
+    fileID: 0
+  m_PrefabInstance:
+    fileID: 0
+  m_PrefabAsset:
+    fileID: 0
+  m_GameObject:
+    fileID: 3100000024
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script:
@@ -502,7 +501,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: null
   m_Material:
     fileID: 0
-  m_Color: &id001 {r: 0.9647058823529412, g: 0.9607843137254902, b: 0.8823529411764706, a: 1}
+  m_Color:
+    r: 0.9647058823529412
+    g: 0.9607843137254902
+    b: 0.8823529411764706
+    a: 1
   m_RaycastTarget: 0
   m_RaycastPadding:
     x: 0
@@ -527,10 +530,8 @@ MonoBehaviour:
   m_fontMaterial:
     fileID: 0
   m_fontMaterials: []
-  m_fontColor32:
-    serializedVersion: 2
-    rgba: 4292998646
-  m_fontColor: *id001
+  m_fontColor32: {r: 24, g: 53, b: 62, a: 255}
+  m_fontColor: {r: 0.09411764705882353, g: 0.20784313725490197, b: 0.24313725490196078, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -673,10 +674,14 @@ CanvasRenderer:
 --- !u!114 &3100000031
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3100000028}
+  m_CorrespondingSourceObject:
+    fileID: 0
+  m_PrefabInstance:
+    fileID: 0
+  m_PrefabAsset:
+    fileID: 0
+  m_GameObject:
+    fileID: 3100000028
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script:
@@ -687,7 +692,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: null
   m_Material:
     fileID: 0
-  m_Color: &id001 {r: 0.9647058823529412, g: 0.9607843137254902, b: 0.8823529411764706, a: 1}
+  m_Color:
+    r: 0.9647058823529412
+    g: 0.9607843137254902
+    b: 0.8823529411764706
+    a: 1
   m_RaycastTarget: 0
   m_RaycastPadding:
     x: 0
@@ -712,10 +721,8 @@ MonoBehaviour:
   m_fontMaterial:
     fileID: 0
   m_fontMaterials: []
-  m_fontColor32:
-    serializedVersion: 2
-    rgba: 4292998646
-  m_fontColor: *id001
+  m_fontColor32: {r: 24, g: 53, b: 62, a: 255}
+  m_fontColor: {r: 0.09411764705882353, g: 0.20784313725490197, b: 0.24313725490196078, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -858,10 +865,14 @@ CanvasRenderer:
 --- !u!114 &3100000035
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3100000032}
+  m_CorrespondingSourceObject:
+    fileID: 0
+  m_PrefabInstance:
+    fileID: 0
+  m_PrefabAsset:
+    fileID: 0
+  m_GameObject:
+    fileID: 3100000032
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script:
@@ -872,7 +883,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: null
   m_Material:
     fileID: 0
-  m_Color: &id001 {r: 0.9647058823529412, g: 0.9607843137254902, b: 0.8823529411764706, a: 1}
+  m_Color:
+    r: 0.9647058823529412
+    g: 0.9607843137254902
+    b: 0.8823529411764706
+    a: 1
   m_RaycastTarget: 0
   m_RaycastPadding:
     x: 0
@@ -897,10 +912,8 @@ MonoBehaviour:
   m_fontMaterial:
     fileID: 0
   m_fontMaterials: []
-  m_fontColor32:
-    serializedVersion: 2
-    rgba: 4292998646
-  m_fontColor: *id001
+  m_fontColor32: {r: 24, g: 53, b: 62, a: 255}
+  m_fontColor: {r: 0.09411764705882353, g: 0.20784313725490197, b: 0.24313725490196078, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -1043,10 +1056,14 @@ CanvasRenderer:
 --- !u!114 &3100000039
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3100000036}
+  m_CorrespondingSourceObject:
+    fileID: 0
+  m_PrefabInstance:
+    fileID: 0
+  m_PrefabAsset:
+    fileID: 0
+  m_GameObject:
+    fileID: 3100000036
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script:
@@ -1057,7 +1074,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: null
   m_Material:
     fileID: 0
-  m_Color: &id001 {r: 0.9647058823529412, g: 0.9607843137254902, b: 0.8823529411764706, a: 1}
+  m_Color:
+    r: 0.9647058823529412
+    g: 0.9607843137254902
+    b: 0.8823529411764706
+    a: 1
   m_RaycastTarget: 0
   m_RaycastPadding:
     x: 0
@@ -1082,10 +1103,8 @@ MonoBehaviour:
   m_fontMaterial:
     fileID: 0
   m_fontMaterials: []
-  m_fontColor32:
-    serializedVersion: 2
-    rgba: 4292998646
-  m_fontColor: *id001
+  m_fontColor32: {r: 24, g: 53, b: 62, a: 255}
+  m_fontColor: {r: 0.09411764705882353, g: 0.20784313725490197, b: 0.24313725490196078, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -1228,10 +1247,14 @@ CanvasRenderer:
 --- !u!114 &3100000043
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3100000040}
+  m_CorrespondingSourceObject:
+    fileID: 0
+  m_PrefabInstance:
+    fileID: 0
+  m_PrefabAsset:
+    fileID: 0
+  m_GameObject:
+    fileID: 3100000040
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script:
@@ -1242,7 +1265,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: null
   m_Material:
     fileID: 0
-  m_Color: &id001 {r: 0.9647058823529412, g: 0.9607843137254902, b: 0.8823529411764706, a: 1}
+  m_Color:
+    r: 0.9647058823529412
+    g: 0.9607843137254902
+    b: 0.8823529411764706
+    a: 1
   m_RaycastTarget: 0
   m_RaycastPadding:
     x: 0
@@ -1267,10 +1294,8 @@ MonoBehaviour:
   m_fontMaterial:
     fileID: 0
   m_fontMaterials: []
-  m_fontColor32:
-    serializedVersion: 2
-    rgba: 4292998646
-  m_fontColor: *id001
+  m_fontColor32: {r: 24, g: 53, b: 62, a: 255}
+  m_fontColor: {r: 0.09411764705882353, g: 0.20784313725490197, b: 0.24313725490196078, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -1413,10 +1438,14 @@ CanvasRenderer:
 --- !u!114 &3100000047
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3100000044}
+  m_CorrespondingSourceObject:
+    fileID: 0
+  m_PrefabInstance:
+    fileID: 0
+  m_PrefabAsset:
+    fileID: 0
+  m_GameObject:
+    fileID: 3100000044
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script:
@@ -1427,7 +1456,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: null
   m_Material:
     fileID: 0
-  m_Color: &id001 {r: 0.9647058823529412, g: 0.9607843137254902, b: 0.8823529411764706, a: 1}
+  m_Color:
+    r: 0.9647058823529412
+    g: 0.9607843137254902
+    b: 0.8823529411764706
+    a: 1
   m_RaycastTarget: 0
   m_RaycastPadding:
     x: 0
@@ -1452,10 +1485,8 @@ MonoBehaviour:
   m_fontMaterial:
     fileID: 0
   m_fontMaterials: []
-  m_fontColor32:
-    serializedVersion: 2
-    rgba: 4292998646
-  m_fontColor: *id001
+  m_fontColor32: {r: 24, g: 53, b: 62, a: 255}
+  m_fontColor: {r: 0.09411764705882353, g: 0.20784313725490197, b: 0.24313725490196078, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -1600,10 +1631,14 @@ CanvasRenderer:
 --- !u!114 &3100000051
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3100000048}
+  m_CorrespondingSourceObject:
+    fileID: 0
+  m_PrefabInstance:
+    fileID: 0
+  m_PrefabAsset:
+    fileID: 0
+  m_GameObject:
+    fileID: 3100000048
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script:
@@ -1612,7 +1647,8 @@ MonoBehaviour:
     type: 3
   m_Name: null
   m_EditorClassIdentifier: null
-  m_Material: {fileID: 0}
+  m_Material:
+    fileID: 0
   m_Color: {r: 1.0, g: 1.0, b: 1.0, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding:
@@ -1624,7 +1660,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 21300000, guid: 32819c5ec4a154348dd30a412ee3d71d, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -1637,10 +1673,14 @@ MonoBehaviour:
 --- !u!114 &3100000052
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3100000048}
+  m_CorrespondingSourceObject:
+    fileID: 0
+  m_PrefabInstance:
+    fileID: 0
+  m_PrefabAsset:
+    fileID: 0
+  m_GameObject:
+    fileID: 3100000048
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script:
@@ -1662,13 +1702,13 @@ MonoBehaviour:
       fileID: 0
   m_Transition: 1
   m_Colors:
-    m_NormalColor: {r: 0.10588235294117647, g: 0.33725490196078434, b: 0.36470588235294116, a: 1}
-    m_HighlightedColor: {r: 0.1411764705882353, g: 0.4666666666666667, b: 0.48627450980392156, a: 1}
-    m_PressedColor: {r: 0.06274509803921569, g: 0.23137254901960785, b: 0.2627450980392157, a: 1}
-    m_SelectedColor: {r: 0.10588235294117647, g: 0.33725490196078434, b: 0.36470588235294116, a: 1}
-    m_DisabledColor: {r: 0.22745098039215686, g: 0.27058823529411763, b: 0.2823529411764706, a: 1}
+    m_NormalColor: {r: 1.0, g: 1.0, b: 1.0, a: 1}
+    m_HighlightedColor: {r: 1.2, g: 1.13, b: 0.95, a: 1}
+    m_PressedColor: {r: 0.82, g: 0.74, b: 0.59, a: 1}
+    m_SelectedColor: {r: 1.0, g: 1.0, b: 1.0, a: 1}
+    m_DisabledColor: {r: 0.45, g: 0.45, b: 0.45, a: 0.6}
     m_ColorMultiplier: 1
-    m_FadeDuration: 0.1
+    m_FadeDuration: 0.12
   m_SpriteState:
     m_HighlightedSprite:
       fileID: 0
@@ -1685,7 +1725,8 @@ MonoBehaviour:
     m_SelectedTrigger: Selected
     m_DisabledTrigger: Disabled
   m_Interactable: 1
-  m_TargetGraphic: {fileID: 3100000051}
+  m_TargetGraphic:
+    fileID: 3100000051
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
@@ -1710,22 +1751,42 @@ GameObject:
 --- !u!224 &3100000054
 RectTransform:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3100000053}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_CorrespondingSourceObject:
+    fileID: 0
+  m_PrefabInstance:
+    fileID: 0
+  m_PrefabAsset:
+    fileID: 0
+  m_GameObject:
+    fileID: 3100000053
+  m_LocalRotation:
+    x: 0
+    y: 0
+    z: 0
+    w: 1
+  m_LocalPosition:
+    x: 0
+    y: 0
+    z: 0
+  m_LocalScale:
+    x: 1
+    y: 1
+    z: 1
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 3100000049}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_Father:
+    fileID: 3100000049
+  m_LocalEulerAnglesHint:
+    x: 0
+    y: 0
+    z: 0
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 280, y: 66}
-  m_Pivot: {x: 0.5, y: 0.5}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot:
+    x: 0.5
+    y: 0.5
 --- !u!222 &3100000055
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -1740,10 +1801,14 @@ CanvasRenderer:
 --- !u!114 &3100000056
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3100000053}
+  m_CorrespondingSourceObject:
+    fileID: 0
+  m_PrefabInstance:
+    fileID: 0
+  m_PrefabAsset:
+    fileID: 0
+  m_GameObject:
+    fileID: 3100000053
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script:
@@ -1754,7 +1819,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: null
   m_Material:
     fileID: 0
-  m_Color: &id001 {r: 0.9647058823529412, g: 0.9607843137254902, b: 0.8823529411764706, a: 1}
+  m_Color:
+    r: 0.9647058823529412
+    g: 0.9607843137254902
+    b: 0.8823529411764706
+    a: 1
   m_RaycastTarget: 0
   m_RaycastPadding:
     x: 0
@@ -1779,10 +1848,8 @@ MonoBehaviour:
   m_fontMaterial:
     fileID: 0
   m_fontMaterials: []
-  m_fontColor32:
-    serializedVersion: 2
-    rgba: 4292998646
-  m_fontColor: *id001
+  m_fontColor32: {r: 255, g: 245, b: 222, a: 255}
+  m_fontColor: {r: 1.0, g: 0.9607843137254902, b: 0.8705882352941177, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -1824,7 +1891,7 @@ MonoBehaviour:
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 0
+  m_fontStyle: 1
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
@@ -1874,6 +1941,11 @@ MonoBehaviour:
     y: 0
     z: 0
     w: 0
+  m_Margin:
+    x: 14
+    y: 3
+    z: 14
+    w: 3
 --- !u!1 &3100000057
 GameObject:
   m_ObjectHideFlags: 0
@@ -2025,11 +2097,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: null
   m_Material:
     fileID: 0
-  m_Color:
-    r: 0.07058823529411765
-    g: 0.1568627450980392
-    b: 0.17254901960784313
-    a: 0.94
+  m_Color: {r: 1.0, g: 1.0, b: 1.0, a: 0.96}
   m_RaycastTarget: 1
   m_RaycastPadding:
     x: 0
@@ -2040,9 +2108,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite:
-    fileID: 0
-  m_Type: 0
+  m_Sprite: {fileID: 21300000, guid: cb5401c7aabd566f82597e81003690fa, type: 3}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -2050,7 +2117,7 @@ MonoBehaviour:
   m_FillClockwise: 1
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
+  m_PixelsPerUnitMultiplier: 3
 --- !u!1 &3100000064
 GameObject:
   m_ObjectHideFlags: 0
@@ -2187,10 +2254,14 @@ CanvasRenderer:
 --- !u!114 &3100000071
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3100000068}
+  m_CorrespondingSourceObject:
+    fileID: 0
+  m_PrefabInstance:
+    fileID: 0
+  m_PrefabAsset:
+    fileID: 0
+  m_GameObject:
+    fileID: 3100000068
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script:
@@ -2201,7 +2272,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: null
   m_Material:
     fileID: 0
-  m_Color: &id001 {r: 0.9647058823529412, g: 0.9607843137254902, b: 0.8823529411764706, a: 1}
+  m_Color:
+    r: 0.9647058823529412
+    g: 0.9607843137254902
+    b: 0.8823529411764706
+    a: 1
   m_RaycastTarget: 0
   m_RaycastPadding:
     x: 0
@@ -2226,10 +2301,8 @@ MonoBehaviour:
   m_fontMaterial:
     fileID: 0
   m_fontMaterials: []
-  m_fontColor32:
-    serializedVersion: 2
-    rgba: 4292998646
-  m_fontColor: *id001
+  m_fontColor32: {r: 24, g: 53, b: 62, a: 255}
+  m_fontColor: {r: 0.09411764705882353, g: 0.20784313725490197, b: 0.24313725490196078, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -2372,10 +2445,14 @@ CanvasRenderer:
 --- !u!114 &3100000075
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3100000072}
+  m_CorrespondingSourceObject:
+    fileID: 0
+  m_PrefabInstance:
+    fileID: 0
+  m_PrefabAsset:
+    fileID: 0
+  m_GameObject:
+    fileID: 3100000072
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script:
@@ -2386,7 +2463,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: null
   m_Material:
     fileID: 0
-  m_Color: &id001 {r: 0.9647058823529412, g: 0.9607843137254902, b: 0.8823529411764706, a: 1}
+  m_Color:
+    r: 0.9647058823529412
+    g: 0.9607843137254902
+    b: 0.8823529411764706
+    a: 1
   m_RaycastTarget: 0
   m_RaycastPadding:
     x: 0
@@ -2411,10 +2492,8 @@ MonoBehaviour:
   m_fontMaterial:
     fileID: 0
   m_fontMaterials: []
-  m_fontColor32:
-    serializedVersion: 2
-    rgba: 4292998646
-  m_fontColor: *id001
+  m_fontColor32: {r: 24, g: 53, b: 62, a: 255}
+  m_fontColor: {r: 0.09411764705882353, g: 0.20784313725490197, b: 0.24313725490196078, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -2660,11 +2739,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: null
   m_Material:
     fileID: 0
-  m_Color:
-    r: 0.07058823529411765
-    g: 0.1568627450980392
-    b: 0.17254901960784313
-    a: 0.96
+  m_Color: {r: 1.0, g: 1.0, b: 1.0, a: 0.96}
   m_RaycastTarget: 1
   m_RaycastPadding:
     x: 0
@@ -2675,9 +2750,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite:
-    fileID: 0
-  m_Type: 0
+  m_Sprite: {fileID: 21300000, guid: cb5401c7aabd566f82597e81003690fa, type: 3}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -2685,7 +2759,7 @@ MonoBehaviour:
   m_FillClockwise: 1
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
+  m_PixelsPerUnitMultiplier: 1.5
 --- !u!1 &3100000083
 GameObject:
   m_ObjectHideFlags: 0
@@ -2788,10 +2862,14 @@ CanvasRenderer:
 --- !u!114 &3100000090
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3100000087}
+  m_CorrespondingSourceObject:
+    fileID: 0
+  m_PrefabInstance:
+    fileID: 0
+  m_PrefabAsset:
+    fileID: 0
+  m_GameObject:
+    fileID: 3100000087
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script:
@@ -2802,7 +2880,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: null
   m_Material:
     fileID: 0
-  m_Color: &id001 {r: 0.9647058823529412, g: 0.9607843137254902, b: 0.8823529411764706, a: 1}
+  m_Color:
+    r: 0.9647058823529412
+    g: 0.9607843137254902
+    b: 0.8823529411764706
+    a: 1
   m_RaycastTarget: 0
   m_RaycastPadding:
     x: 0
@@ -2827,10 +2909,8 @@ MonoBehaviour:
   m_fontMaterial:
     fileID: 0
   m_fontMaterials: []
-  m_fontColor32:
-    serializedVersion: 2
-    rgba: 4292998646
-  m_fontColor: *id001
+  m_fontColor32: {r: 24, g: 53, b: 62, a: 255}
+  m_fontColor: {r: 0.09411764705882353, g: 0.20784313725490197, b: 0.24313725490196078, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -2973,10 +3053,14 @@ CanvasRenderer:
 --- !u!114 &3100000094
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3100000091}
+  m_CorrespondingSourceObject:
+    fileID: 0
+  m_PrefabInstance:
+    fileID: 0
+  m_PrefabAsset:
+    fileID: 0
+  m_GameObject:
+    fileID: 3100000091
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script:
@@ -2987,7 +3071,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: null
   m_Material:
     fileID: 0
-  m_Color: &id001 {r: 0.9647058823529412, g: 0.9607843137254902, b: 0.8823529411764706, a: 1}
+  m_Color:
+    r: 0.9647058823529412
+    g: 0.9607843137254902
+    b: 0.8823529411764706
+    a: 1
   m_RaycastTarget: 0
   m_RaycastPadding:
     x: 0
@@ -3012,10 +3100,8 @@ MonoBehaviour:
   m_fontMaterial:
     fileID: 0
   m_fontMaterials: []
-  m_fontColor32:
-    serializedVersion: 2
-    rgba: 4292998646
-  m_fontColor: *id001
+  m_fontColor32: {r: 24, g: 53, b: 62, a: 255}
+  m_fontColor: {r: 0.09411764705882353, g: 0.20784313725490197, b: 0.24313725490196078, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -3160,10 +3246,14 @@ CanvasRenderer:
 --- !u!114 &3100000098
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3100000095}
+  m_CorrespondingSourceObject:
+    fileID: 0
+  m_PrefabInstance:
+    fileID: 0
+  m_PrefabAsset:
+    fileID: 0
+  m_GameObject:
+    fileID: 3100000095
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script:
@@ -3172,7 +3262,8 @@ MonoBehaviour:
     type: 3
   m_Name: null
   m_EditorClassIdentifier: null
-  m_Material: {fileID: 0}
+  m_Material:
+    fileID: 0
   m_Color: {r: 1.0, g: 1.0, b: 1.0, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding:
@@ -3184,7 +3275,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 21300000, guid: 32819c5ec4a154348dd30a412ee3d71d, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -3197,10 +3288,14 @@ MonoBehaviour:
 --- !u!114 &3100000099
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3100000095}
+  m_CorrespondingSourceObject:
+    fileID: 0
+  m_PrefabInstance:
+    fileID: 0
+  m_PrefabAsset:
+    fileID: 0
+  m_GameObject:
+    fileID: 3100000095
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script:
@@ -3222,13 +3317,13 @@ MonoBehaviour:
       fileID: 0
   m_Transition: 1
   m_Colors:
-    m_NormalColor: {r: 0.10588235294117647, g: 0.33725490196078434, b: 0.36470588235294116, a: 1}
-    m_HighlightedColor: {r: 0.1411764705882353, g: 0.4666666666666667, b: 0.48627450980392156, a: 1}
-    m_PressedColor: {r: 0.06274509803921569, g: 0.23137254901960785, b: 0.2627450980392157, a: 1}
-    m_SelectedColor: {r: 0.10588235294117647, g: 0.33725490196078434, b: 0.36470588235294116, a: 1}
-    m_DisabledColor: {r: 0.22745098039215686, g: 0.27058823529411763, b: 0.2823529411764706, a: 1}
+    m_NormalColor: {r: 1.0, g: 1.0, b: 1.0, a: 1}
+    m_HighlightedColor: {r: 1.2, g: 1.13, b: 0.95, a: 1}
+    m_PressedColor: {r: 0.82, g: 0.74, b: 0.59, a: 1}
+    m_SelectedColor: {r: 1.0, g: 1.0, b: 1.0, a: 1}
+    m_DisabledColor: {r: 0.45, g: 0.45, b: 0.45, a: 0.6}
     m_ColorMultiplier: 1
-    m_FadeDuration: 0.1
+    m_FadeDuration: 0.12
   m_SpriteState:
     m_HighlightedSprite:
       fileID: 0
@@ -3245,7 +3340,8 @@ MonoBehaviour:
     m_SelectedTrigger: Selected
     m_DisabledTrigger: Disabled
   m_Interactable: 1
-  m_TargetGraphic: {fileID: 3100000098}
+  m_TargetGraphic:
+    fileID: 3100000098
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
@@ -3270,22 +3366,42 @@ GameObject:
 --- !u!224 &3100000101
 RectTransform:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3100000100}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_CorrespondingSourceObject:
+    fileID: 0
+  m_PrefabInstance:
+    fileID: 0
+  m_PrefabAsset:
+    fileID: 0
+  m_GameObject:
+    fileID: 3100000100
+  m_LocalRotation:
+    x: 0
+    y: 0
+    z: 0
+    w: 1
+  m_LocalPosition:
+    x: 0
+    y: 0
+    z: 0
+  m_LocalScale:
+    x: 1
+    y: 1
+    z: 1
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 3100000096}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_Father:
+    fileID: 3100000096
+  m_LocalEulerAnglesHint:
+    x: 0
+    y: 0
+    z: 0
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 250, y: 82}
-  m_Pivot: {x: 0.5, y: 0.5}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot:
+    x: 0.5
+    y: 0.5
 --- !u!222 &3100000102
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -3300,10 +3416,14 @@ CanvasRenderer:
 --- !u!114 &3100000103
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3100000100}
+  m_CorrespondingSourceObject:
+    fileID: 0
+  m_PrefabInstance:
+    fileID: 0
+  m_PrefabAsset:
+    fileID: 0
+  m_GameObject:
+    fileID: 3100000100
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script:
@@ -3314,7 +3434,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: null
   m_Material:
     fileID: 0
-  m_Color: &id001 {r: 0.9647058823529412, g: 0.9607843137254902, b: 0.8823529411764706, a: 1}
+  m_Color:
+    r: 0.9647058823529412
+    g: 0.9607843137254902
+    b: 0.8823529411764706
+    a: 1
   m_RaycastTarget: 0
   m_RaycastPadding:
     x: 0
@@ -3339,10 +3463,8 @@ MonoBehaviour:
   m_fontMaterial:
     fileID: 0
   m_fontMaterials: []
-  m_fontColor32:
-    serializedVersion: 2
-    rgba: 4292998646
-  m_fontColor: *id001
+  m_fontColor32: {r: 255, g: 245, b: 222, a: 255}
+  m_fontColor: {r: 1.0, g: 0.9607843137254902, b: 0.8705882352941177, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -3384,7 +3506,7 @@ MonoBehaviour:
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 0
+  m_fontStyle: 1
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
@@ -3434,6 +3556,11 @@ MonoBehaviour:
     y: 0
     z: 0
     w: 0
+  m_Margin:
+    x: 14
+    y: 3
+    z: 14
+    w: 3
 --- !u!1 &3100000104
 GameObject:
   m_ObjectHideFlags: 0
@@ -3487,10 +3614,14 @@ CanvasRenderer:
 --- !u!114 &3100000107
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3100000104}
+  m_CorrespondingSourceObject:
+    fileID: 0
+  m_PrefabInstance:
+    fileID: 0
+  m_PrefabAsset:
+    fileID: 0
+  m_GameObject:
+    fileID: 3100000104
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script:
@@ -3499,7 +3630,8 @@ MonoBehaviour:
     type: 3
   m_Name: null
   m_EditorClassIdentifier: null
-  m_Material: {fileID: 0}
+  m_Material:
+    fileID: 0
   m_Color: {r: 1.0, g: 1.0, b: 1.0, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding:
@@ -3511,7 +3643,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 21300000, guid: 32819c5ec4a154348dd30a412ee3d71d, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -3524,10 +3656,14 @@ MonoBehaviour:
 --- !u!114 &3100000108
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3100000104}
+  m_CorrespondingSourceObject:
+    fileID: 0
+  m_PrefabInstance:
+    fileID: 0
+  m_PrefabAsset:
+    fileID: 0
+  m_GameObject:
+    fileID: 3100000104
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script:
@@ -3549,13 +3685,13 @@ MonoBehaviour:
       fileID: 0
   m_Transition: 1
   m_Colors:
-    m_NormalColor: {r: 0.10588235294117647, g: 0.33725490196078434, b: 0.36470588235294116, a: 1}
-    m_HighlightedColor: {r: 0.1411764705882353, g: 0.4666666666666667, b: 0.48627450980392156, a: 1}
-    m_PressedColor: {r: 0.06274509803921569, g: 0.23137254901960785, b: 0.2627450980392157, a: 1}
-    m_SelectedColor: {r: 0.10588235294117647, g: 0.33725490196078434, b: 0.36470588235294116, a: 1}
-    m_DisabledColor: {r: 0.22745098039215686, g: 0.27058823529411763, b: 0.2823529411764706, a: 1}
+    m_NormalColor: {r: 1.0, g: 1.0, b: 1.0, a: 1}
+    m_HighlightedColor: {r: 1.2, g: 1.13, b: 0.95, a: 1}
+    m_PressedColor: {r: 0.82, g: 0.74, b: 0.59, a: 1}
+    m_SelectedColor: {r: 1.0, g: 1.0, b: 1.0, a: 1}
+    m_DisabledColor: {r: 0.45, g: 0.45, b: 0.45, a: 0.6}
     m_ColorMultiplier: 1
-    m_FadeDuration: 0.1
+    m_FadeDuration: 0.12
   m_SpriteState:
     m_HighlightedSprite:
       fileID: 0
@@ -3572,7 +3708,8 @@ MonoBehaviour:
     m_SelectedTrigger: Selected
     m_DisabledTrigger: Disabled
   m_Interactable: 1
-  m_TargetGraphic: {fileID: 3100000107}
+  m_TargetGraphic:
+    fileID: 3100000107
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
@@ -3597,22 +3734,42 @@ GameObject:
 --- !u!224 &3100000110
 RectTransform:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3100000109}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_CorrespondingSourceObject:
+    fileID: 0
+  m_PrefabInstance:
+    fileID: 0
+  m_PrefabAsset:
+    fileID: 0
+  m_GameObject:
+    fileID: 3100000109
+  m_LocalRotation:
+    x: 0
+    y: 0
+    z: 0
+    w: 1
+  m_LocalPosition:
+    x: 0
+    y: 0
+    z: 0
+  m_LocalScale:
+    x: 1
+    y: 1
+    z: 1
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 3100000105}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_Father:
+    fileID: 3100000105
+  m_LocalEulerAnglesHint:
+    x: 0
+    y: 0
+    z: 0
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 250, y: 82}
-  m_Pivot: {x: 0.5, y: 0.5}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot:
+    x: 0.5
+    y: 0.5
 --- !u!222 &3100000111
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -3627,10 +3784,14 @@ CanvasRenderer:
 --- !u!114 &3100000112
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3100000109}
+  m_CorrespondingSourceObject:
+    fileID: 0
+  m_PrefabInstance:
+    fileID: 0
+  m_PrefabAsset:
+    fileID: 0
+  m_GameObject:
+    fileID: 3100000109
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script:
@@ -3641,7 +3802,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: null
   m_Material:
     fileID: 0
-  m_Color: &id001 {r: 0.9647058823529412, g: 0.9607843137254902, b: 0.8823529411764706, a: 1}
+  m_Color:
+    r: 0.9647058823529412
+    g: 0.9607843137254902
+    b: 0.8823529411764706
+    a: 1
   m_RaycastTarget: 0
   m_RaycastPadding:
     x: 0
@@ -3666,10 +3831,8 @@ MonoBehaviour:
   m_fontMaterial:
     fileID: 0
   m_fontMaterials: []
-  m_fontColor32:
-    serializedVersion: 2
-    rgba: 4292998646
-  m_fontColor: *id001
+  m_fontColor32: {r: 255, g: 245, b: 222, a: 255}
+  m_fontColor: {r: 1.0, g: 0.9607843137254902, b: 0.8705882352941177, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -3711,7 +3874,7 @@ MonoBehaviour:
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 0
+  m_fontStyle: 1
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
@@ -3761,6 +3924,11 @@ MonoBehaviour:
     y: 0
     z: 0
     w: 0
+  m_Margin:
+    x: 14
+    y: 3
+    z: 14
+    w: 3
 --- !u!1 &3100000113
 GameObject:
   m_ObjectHideFlags: 0
@@ -3814,10 +3982,14 @@ CanvasRenderer:
 --- !u!114 &3100000116
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3100000113}
+  m_CorrespondingSourceObject:
+    fileID: 0
+  m_PrefabInstance:
+    fileID: 0
+  m_PrefabAsset:
+    fileID: 0
+  m_GameObject:
+    fileID: 3100000113
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script:
@@ -3826,7 +3998,8 @@ MonoBehaviour:
     type: 3
   m_Name: null
   m_EditorClassIdentifier: null
-  m_Material: {fileID: 0}
+  m_Material:
+    fileID: 0
   m_Color: {r: 1.0, g: 1.0, b: 1.0, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding:
@@ -3838,7 +4011,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 21300000, guid: 32819c5ec4a154348dd30a412ee3d71d, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -3851,10 +4024,14 @@ MonoBehaviour:
 --- !u!114 &3100000117
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3100000113}
+  m_CorrespondingSourceObject:
+    fileID: 0
+  m_PrefabInstance:
+    fileID: 0
+  m_PrefabAsset:
+    fileID: 0
+  m_GameObject:
+    fileID: 3100000113
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script:
@@ -3876,13 +4053,13 @@ MonoBehaviour:
       fileID: 0
   m_Transition: 1
   m_Colors:
-    m_NormalColor: {r: 0.10588235294117647, g: 0.33725490196078434, b: 0.36470588235294116, a: 1}
-    m_HighlightedColor: {r: 0.1411764705882353, g: 0.4666666666666667, b: 0.48627450980392156, a: 1}
-    m_PressedColor: {r: 0.06274509803921569, g: 0.23137254901960785, b: 0.2627450980392157, a: 1}
-    m_SelectedColor: {r: 0.10588235294117647, g: 0.33725490196078434, b: 0.36470588235294116, a: 1}
-    m_DisabledColor: {r: 0.22745098039215686, g: 0.27058823529411763, b: 0.2823529411764706, a: 1}
+    m_NormalColor: {r: 1.0, g: 1.0, b: 1.0, a: 1}
+    m_HighlightedColor: {r: 1.2, g: 1.13, b: 0.95, a: 1}
+    m_PressedColor: {r: 0.82, g: 0.74, b: 0.59, a: 1}
+    m_SelectedColor: {r: 1.0, g: 1.0, b: 1.0, a: 1}
+    m_DisabledColor: {r: 0.45, g: 0.45, b: 0.45, a: 0.6}
     m_ColorMultiplier: 1
-    m_FadeDuration: 0.1
+    m_FadeDuration: 0.12
   m_SpriteState:
     m_HighlightedSprite:
       fileID: 0
@@ -3899,7 +4076,8 @@ MonoBehaviour:
     m_SelectedTrigger: Selected
     m_DisabledTrigger: Disabled
   m_Interactable: 1
-  m_TargetGraphic: {fileID: 3100000116}
+  m_TargetGraphic:
+    fileID: 3100000116
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
@@ -3924,22 +4102,42 @@ GameObject:
 --- !u!224 &3100000119
 RectTransform:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3100000118}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_CorrespondingSourceObject:
+    fileID: 0
+  m_PrefabInstance:
+    fileID: 0
+  m_PrefabAsset:
+    fileID: 0
+  m_GameObject:
+    fileID: 3100000118
+  m_LocalRotation:
+    x: 0
+    y: 0
+    z: 0
+    w: 1
+  m_LocalPosition:
+    x: 0
+    y: 0
+    z: 0
+  m_LocalScale:
+    x: 1
+    y: 1
+    z: 1
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 3100000114}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_Father:
+    fileID: 3100000114
+  m_LocalEulerAnglesHint:
+    x: 0
+    y: 0
+    z: 0
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 250, y: 82}
-  m_Pivot: {x: 0.5, y: 0.5}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot:
+    x: 0.5
+    y: 0.5
 --- !u!222 &3100000120
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -3954,10 +4152,14 @@ CanvasRenderer:
 --- !u!114 &3100000121
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3100000118}
+  m_CorrespondingSourceObject:
+    fileID: 0
+  m_PrefabInstance:
+    fileID: 0
+  m_PrefabAsset:
+    fileID: 0
+  m_GameObject:
+    fileID: 3100000118
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script:
@@ -3968,7 +4170,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: null
   m_Material:
     fileID: 0
-  m_Color: &id001 {r: 0.9647058823529412, g: 0.9607843137254902, b: 0.8823529411764706, a: 1}
+  m_Color:
+    r: 0.9647058823529412
+    g: 0.9607843137254902
+    b: 0.8823529411764706
+    a: 1
   m_RaycastTarget: 0
   m_RaycastPadding:
     x: 0
@@ -3993,10 +4199,8 @@ MonoBehaviour:
   m_fontMaterial:
     fileID: 0
   m_fontMaterials: []
-  m_fontColor32:
-    serializedVersion: 2
-    rgba: 4292998646
-  m_fontColor: *id001
+  m_fontColor32: {r: 255, g: 245, b: 222, a: 255}
+  m_fontColor: {r: 1.0, g: 0.9607843137254902, b: 0.8705882352941177, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -4038,7 +4242,7 @@ MonoBehaviour:
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 0
+  m_fontStyle: 1
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
@@ -4088,6 +4292,11 @@ MonoBehaviour:
     y: 0
     z: 0
     w: 0
+  m_Margin:
+    x: 14
+    y: 3
+    z: 14
+    w: 3
 --- !u!1 &3100000122
 GameObject:
   m_ObjectHideFlags: 0
@@ -4241,11 +4450,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: null
   m_Material:
     fileID: 0
-  m_Color:
-    r: 0.07058823529411765
-    g: 0.1568627450980392
-    b: 0.17254901960784313
-    a: 0.96
+  m_Color: {r: 1.0, g: 1.0, b: 1.0, a: 0.96}
   m_RaycastTarget: 1
   m_RaycastPadding:
     x: 0
@@ -4256,9 +4461,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite:
-    fileID: 0
-  m_Type: 0
+  m_Sprite: {fileID: 21300000, guid: cb5401c7aabd566f82597e81003690fa, type: 3}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -4266,7 +4470,7 @@ MonoBehaviour:
   m_FillClockwise: 1
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
+  m_PixelsPerUnitMultiplier: 1.5
 --- !u!1 &3100000129
 GameObject:
   m_ObjectHideFlags: 0
@@ -4369,10 +4573,14 @@ CanvasRenderer:
 --- !u!114 &3100000136
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3100000133}
+  m_CorrespondingSourceObject:
+    fileID: 0
+  m_PrefabInstance:
+    fileID: 0
+  m_PrefabAsset:
+    fileID: 0
+  m_GameObject:
+    fileID: 3100000133
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script:
@@ -4383,7 +4591,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: null
   m_Material:
     fileID: 0
-  m_Color: &id001 {r: 0.9647058823529412, g: 0.9607843137254902, b: 0.8823529411764706, a: 1}
+  m_Color:
+    r: 0.9647058823529412
+    g: 0.9607843137254902
+    b: 0.8823529411764706
+    a: 1
   m_RaycastTarget: 0
   m_RaycastPadding:
     x: 0
@@ -4408,10 +4620,8 @@ MonoBehaviour:
   m_fontMaterial:
     fileID: 0
   m_fontMaterials: []
-  m_fontColor32:
-    serializedVersion: 2
-    rgba: 4292998646
-  m_fontColor: *id001
+  m_fontColor32: {r: 24, g: 53, b: 62, a: 255}
+  m_fontColor: {r: 0.09411764705882353, g: 0.20784313725490197, b: 0.24313725490196078, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -4556,10 +4766,14 @@ CanvasRenderer:
 --- !u!114 &3100000140
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3100000137}
+  m_CorrespondingSourceObject:
+    fileID: 0
+  m_PrefabInstance:
+    fileID: 0
+  m_PrefabAsset:
+    fileID: 0
+  m_GameObject:
+    fileID: 3100000137
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script:
@@ -4568,7 +4782,8 @@ MonoBehaviour:
     type: 3
   m_Name: null
   m_EditorClassIdentifier: null
-  m_Material: {fileID: 0}
+  m_Material:
+    fileID: 0
   m_Color: {r: 1.0, g: 1.0, b: 1.0, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding:
@@ -4580,7 +4795,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 21300000, guid: 32819c5ec4a154348dd30a412ee3d71d, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -4593,10 +4808,14 @@ MonoBehaviour:
 --- !u!114 &3100000141
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3100000137}
+  m_CorrespondingSourceObject:
+    fileID: 0
+  m_PrefabInstance:
+    fileID: 0
+  m_PrefabAsset:
+    fileID: 0
+  m_GameObject:
+    fileID: 3100000137
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script:
@@ -4618,13 +4837,13 @@ MonoBehaviour:
       fileID: 0
   m_Transition: 1
   m_Colors:
-    m_NormalColor: {r: 0.10588235294117647, g: 0.33725490196078434, b: 0.36470588235294116, a: 1}
-    m_HighlightedColor: {r: 0.1411764705882353, g: 0.4666666666666667, b: 0.48627450980392156, a: 1}
-    m_PressedColor: {r: 0.06274509803921569, g: 0.23137254901960785, b: 0.2627450980392157, a: 1}
-    m_SelectedColor: {r: 0.10588235294117647, g: 0.33725490196078434, b: 0.36470588235294116, a: 1}
-    m_DisabledColor: {r: 0.22745098039215686, g: 0.27058823529411763, b: 0.2823529411764706, a: 1}
+    m_NormalColor: {r: 1.0, g: 1.0, b: 1.0, a: 1}
+    m_HighlightedColor: {r: 1.2, g: 1.13, b: 0.95, a: 1}
+    m_PressedColor: {r: 0.82, g: 0.74, b: 0.59, a: 1}
+    m_SelectedColor: {r: 1.0, g: 1.0, b: 1.0, a: 1}
+    m_DisabledColor: {r: 0.45, g: 0.45, b: 0.45, a: 0.6}
     m_ColorMultiplier: 1
-    m_FadeDuration: 0.1
+    m_FadeDuration: 0.12
   m_SpriteState:
     m_HighlightedSprite:
       fileID: 0
@@ -4641,7 +4860,8 @@ MonoBehaviour:
     m_SelectedTrigger: Selected
     m_DisabledTrigger: Disabled
   m_Interactable: 1
-  m_TargetGraphic: {fileID: 3100000140}
+  m_TargetGraphic:
+    fileID: 3100000140
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
@@ -4666,22 +4886,42 @@ GameObject:
 --- !u!224 &3100000143
 RectTransform:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3100000142}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_CorrespondingSourceObject:
+    fileID: 0
+  m_PrefabInstance:
+    fileID: 0
+  m_PrefabAsset:
+    fileID: 0
+  m_GameObject:
+    fileID: 3100000142
+  m_LocalRotation:
+    x: 0
+    y: 0
+    z: 0
+    w: 1
+  m_LocalPosition:
+    x: 0
+    y: 0
+    z: 0
+  m_LocalScale:
+    x: 1
+    y: 1
+    z: 1
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 3100000138}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_Father:
+    fileID: 3100000138
+  m_LocalEulerAnglesHint:
+    x: 0
+    y: 0
+    z: 0
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 720, y: 94}
-  m_Pivot: {x: 0.5, y: 0.5}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot:
+    x: 0.5
+    y: 0.5
 --- !u!222 &3100000144
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -4696,10 +4936,14 @@ CanvasRenderer:
 --- !u!114 &3100000145
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3100000142}
+  m_CorrespondingSourceObject:
+    fileID: 0
+  m_PrefabInstance:
+    fileID: 0
+  m_PrefabAsset:
+    fileID: 0
+  m_GameObject:
+    fileID: 3100000142
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script:
@@ -4710,7 +4954,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: null
   m_Material:
     fileID: 0
-  m_Color: &id001 {r: 0.9647058823529412, g: 0.9607843137254902, b: 0.8823529411764706, a: 1}
+  m_Color:
+    r: 0.9647058823529412
+    g: 0.9607843137254902
+    b: 0.8823529411764706
+    a: 1
   m_RaycastTarget: 0
   m_RaycastPadding:
     x: 0
@@ -4735,10 +4983,8 @@ MonoBehaviour:
   m_fontMaterial:
     fileID: 0
   m_fontMaterials: []
-  m_fontColor32:
-    serializedVersion: 2
-    rgba: 4292998646
-  m_fontColor: *id001
+  m_fontColor32: {r: 255, g: 245, b: 222, a: 255}
+  m_fontColor: {r: 1.0, g: 0.9607843137254902, b: 0.8705882352941177, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -4780,7 +5026,7 @@ MonoBehaviour:
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 0
+  m_fontStyle: 1
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
@@ -4830,6 +5076,11 @@ MonoBehaviour:
     y: 0
     z: 0
     w: 0
+  m_Margin:
+    x: 14
+    y: 3
+    z: 14
+    w: 3
 --- !u!1 &3100000146
 GameObject:
   m_ObjectHideFlags: 0
@@ -4883,10 +5134,14 @@ CanvasRenderer:
 --- !u!114 &3100000149
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3100000146}
+  m_CorrespondingSourceObject:
+    fileID: 0
+  m_PrefabInstance:
+    fileID: 0
+  m_PrefabAsset:
+    fileID: 0
+  m_GameObject:
+    fileID: 3100000146
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script:
@@ -4895,7 +5150,8 @@ MonoBehaviour:
     type: 3
   m_Name: null
   m_EditorClassIdentifier: null
-  m_Material: {fileID: 0}
+  m_Material:
+    fileID: 0
   m_Color: {r: 1.0, g: 1.0, b: 1.0, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding:
@@ -4907,7 +5163,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 21300000, guid: 32819c5ec4a154348dd30a412ee3d71d, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -4920,10 +5176,14 @@ MonoBehaviour:
 --- !u!114 &3100000150
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3100000146}
+  m_CorrespondingSourceObject:
+    fileID: 0
+  m_PrefabInstance:
+    fileID: 0
+  m_PrefabAsset:
+    fileID: 0
+  m_GameObject:
+    fileID: 3100000146
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script:
@@ -4945,13 +5205,13 @@ MonoBehaviour:
       fileID: 0
   m_Transition: 1
   m_Colors:
-    m_NormalColor: {r: 0.10588235294117647, g: 0.33725490196078434, b: 0.36470588235294116, a: 1}
-    m_HighlightedColor: {r: 0.1411764705882353, g: 0.4666666666666667, b: 0.48627450980392156, a: 1}
-    m_PressedColor: {r: 0.06274509803921569, g: 0.23137254901960785, b: 0.2627450980392157, a: 1}
-    m_SelectedColor: {r: 0.10588235294117647, g: 0.33725490196078434, b: 0.36470588235294116, a: 1}
-    m_DisabledColor: {r: 0.22745098039215686, g: 0.27058823529411763, b: 0.2823529411764706, a: 1}
+    m_NormalColor: {r: 1.0, g: 1.0, b: 1.0, a: 1}
+    m_HighlightedColor: {r: 1.2, g: 1.13, b: 0.95, a: 1}
+    m_PressedColor: {r: 0.82, g: 0.74, b: 0.59, a: 1}
+    m_SelectedColor: {r: 1.0, g: 1.0, b: 1.0, a: 1}
+    m_DisabledColor: {r: 0.45, g: 0.45, b: 0.45, a: 0.6}
     m_ColorMultiplier: 1
-    m_FadeDuration: 0.1
+    m_FadeDuration: 0.12
   m_SpriteState:
     m_HighlightedSprite:
       fileID: 0
@@ -4968,7 +5228,8 @@ MonoBehaviour:
     m_SelectedTrigger: Selected
     m_DisabledTrigger: Disabled
   m_Interactable: 1
-  m_TargetGraphic: {fileID: 3100000149}
+  m_TargetGraphic:
+    fileID: 3100000149
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
@@ -4993,22 +5254,42 @@ GameObject:
 --- !u!224 &3100000152
 RectTransform:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3100000151}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_CorrespondingSourceObject:
+    fileID: 0
+  m_PrefabInstance:
+    fileID: 0
+  m_PrefabAsset:
+    fileID: 0
+  m_GameObject:
+    fileID: 3100000151
+  m_LocalRotation:
+    x: 0
+    y: 0
+    z: 0
+    w: 1
+  m_LocalPosition:
+    x: 0
+    y: 0
+    z: 0
+  m_LocalScale:
+    x: 1
+    y: 1
+    z: 1
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 3100000147}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_Father:
+    fileID: 3100000147
+  m_LocalEulerAnglesHint:
+    x: 0
+    y: 0
+    z: 0
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 720, y: 94}
-  m_Pivot: {x: 0.5, y: 0.5}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot:
+    x: 0.5
+    y: 0.5
 --- !u!222 &3100000153
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -5023,10 +5304,14 @@ CanvasRenderer:
 --- !u!114 &3100000154
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3100000151}
+  m_CorrespondingSourceObject:
+    fileID: 0
+  m_PrefabInstance:
+    fileID: 0
+  m_PrefabAsset:
+    fileID: 0
+  m_GameObject:
+    fileID: 3100000151
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script:
@@ -5037,7 +5322,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: null
   m_Material:
     fileID: 0
-  m_Color: &id001 {r: 0.9647058823529412, g: 0.9607843137254902, b: 0.8823529411764706, a: 1}
+  m_Color:
+    r: 0.9647058823529412
+    g: 0.9607843137254902
+    b: 0.8823529411764706
+    a: 1
   m_RaycastTarget: 0
   m_RaycastPadding:
     x: 0
@@ -5062,10 +5351,8 @@ MonoBehaviour:
   m_fontMaterial:
     fileID: 0
   m_fontMaterials: []
-  m_fontColor32:
-    serializedVersion: 2
-    rgba: 4292998646
-  m_fontColor: *id001
+  m_fontColor32: {r: 255, g: 245, b: 222, a: 255}
+  m_fontColor: {r: 1.0, g: 0.9607843137254902, b: 0.8705882352941177, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -5107,7 +5394,7 @@ MonoBehaviour:
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 0
+  m_fontStyle: 1
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
@@ -5157,6 +5444,11 @@ MonoBehaviour:
     y: 0
     z: 0
     w: 0
+  m_Margin:
+    x: 14
+    y: 3
+    z: 14
+    w: 3
 --- !u!1 &3100000155
 GameObject:
   m_ObjectHideFlags: 0
@@ -5210,10 +5502,14 @@ CanvasRenderer:
 --- !u!114 &3100000158
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3100000155}
+  m_CorrespondingSourceObject:
+    fileID: 0
+  m_PrefabInstance:
+    fileID: 0
+  m_PrefabAsset:
+    fileID: 0
+  m_GameObject:
+    fileID: 3100000155
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script:
@@ -5222,7 +5518,8 @@ MonoBehaviour:
     type: 3
   m_Name: null
   m_EditorClassIdentifier: null
-  m_Material: {fileID: 0}
+  m_Material:
+    fileID: 0
   m_Color: {r: 1.0, g: 1.0, b: 1.0, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding:
@@ -5234,7 +5531,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 21300000, guid: 32819c5ec4a154348dd30a412ee3d71d, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -5247,10 +5544,14 @@ MonoBehaviour:
 --- !u!114 &3100000159
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3100000155}
+  m_CorrespondingSourceObject:
+    fileID: 0
+  m_PrefabInstance:
+    fileID: 0
+  m_PrefabAsset:
+    fileID: 0
+  m_GameObject:
+    fileID: 3100000155
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script:
@@ -5272,13 +5573,13 @@ MonoBehaviour:
       fileID: 0
   m_Transition: 1
   m_Colors:
-    m_NormalColor: {r: 0.10588235294117647, g: 0.33725490196078434, b: 0.36470588235294116, a: 1}
-    m_HighlightedColor: {r: 0.1411764705882353, g: 0.4666666666666667, b: 0.48627450980392156, a: 1}
-    m_PressedColor: {r: 0.06274509803921569, g: 0.23137254901960785, b: 0.2627450980392157, a: 1}
-    m_SelectedColor: {r: 0.10588235294117647, g: 0.33725490196078434, b: 0.36470588235294116, a: 1}
-    m_DisabledColor: {r: 0.22745098039215686, g: 0.27058823529411763, b: 0.2823529411764706, a: 1}
+    m_NormalColor: {r: 1.0, g: 1.0, b: 1.0, a: 1}
+    m_HighlightedColor: {r: 1.2, g: 1.13, b: 0.95, a: 1}
+    m_PressedColor: {r: 0.82, g: 0.74, b: 0.59, a: 1}
+    m_SelectedColor: {r: 1.0, g: 1.0, b: 1.0, a: 1}
+    m_DisabledColor: {r: 0.45, g: 0.45, b: 0.45, a: 0.6}
     m_ColorMultiplier: 1
-    m_FadeDuration: 0.1
+    m_FadeDuration: 0.12
   m_SpriteState:
     m_HighlightedSprite:
       fileID: 0
@@ -5295,7 +5596,8 @@ MonoBehaviour:
     m_SelectedTrigger: Selected
     m_DisabledTrigger: Disabled
   m_Interactable: 1
-  m_TargetGraphic: {fileID: 3100000158}
+  m_TargetGraphic:
+    fileID: 3100000158
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
@@ -5320,22 +5622,42 @@ GameObject:
 --- !u!224 &3100000161
 RectTransform:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3100000160}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_CorrespondingSourceObject:
+    fileID: 0
+  m_PrefabInstance:
+    fileID: 0
+  m_PrefabAsset:
+    fileID: 0
+  m_GameObject:
+    fileID: 3100000160
+  m_LocalRotation:
+    x: 0
+    y: 0
+    z: 0
+    w: 1
+  m_LocalPosition:
+    x: 0
+    y: 0
+    z: 0
+  m_LocalScale:
+    x: 1
+    y: 1
+    z: 1
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 3100000156}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_Father:
+    fileID: 3100000156
+  m_LocalEulerAnglesHint:
+    x: 0
+    y: 0
+    z: 0
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 720, y: 94}
-  m_Pivot: {x: 0.5, y: 0.5}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot:
+    x: 0.5
+    y: 0.5
 --- !u!222 &3100000162
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -5350,10 +5672,14 @@ CanvasRenderer:
 --- !u!114 &3100000163
 MonoBehaviour:
   m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3100000160}
+  m_CorrespondingSourceObject:
+    fileID: 0
+  m_PrefabInstance:
+    fileID: 0
+  m_PrefabAsset:
+    fileID: 0
+  m_GameObject:
+    fileID: 3100000160
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script:
@@ -5364,7 +5690,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: null
   m_Material:
     fileID: 0
-  m_Color: &id001 {r: 0.9647058823529412, g: 0.9607843137254902, b: 0.8823529411764706, a: 1}
+  m_Color:
+    r: 0.9647058823529412
+    g: 0.9607843137254902
+    b: 0.8823529411764706
+    a: 1
   m_RaycastTarget: 0
   m_RaycastPadding:
     x: 0
@@ -5389,10 +5719,8 @@ MonoBehaviour:
   m_fontMaterial:
     fileID: 0
   m_fontMaterials: []
-  m_fontColor32:
-    serializedVersion: 2
-    rgba: 4292998646
-  m_fontColor: *id001
+  m_fontColor32: {r: 255, g: 245, b: 222, a: 255}
+  m_fontColor: {r: 1.0, g: 0.9607843137254902, b: 0.8705882352941177, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -5434,7 +5762,7 @@ MonoBehaviour:
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 0
+  m_fontStyle: 1
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
@@ -5484,6 +5812,11 @@ MonoBehaviour:
     y: 0
     z: 0
     w: 0
+  m_Margin:
+    x: 14
+    y: 3
+    z: 14
+    w: 3
 --- !u!114 &3100000164
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5617,8 +5950,7 @@ MonoBehaviour:
   buttonFeedbackRequested:
     m_PersistentCalls:
       m_Calls: []
-  viewerCamera:
-    fileID: 0
+  viewerCamera: {fileID: 0}
   openingDistance: 1.5
   verticalOffset: -0.15
   positionOnOpen: 1
@@ -5663,7 +5995,6 @@ MonoBehaviour:
     fileID: 3100000164
   pauseUI:
     fileID: 3100000165
-  audioSource:
-    fileID: 0
-  clickClip: {fileID: 0}
-  volume: 0.32
+  audioSource: {fileID: 0}
+  clickClip: {fileID: 8300000, guid: b640e7807172468593dd24c21ab40f33, type: 3}
+  volume: 0.224

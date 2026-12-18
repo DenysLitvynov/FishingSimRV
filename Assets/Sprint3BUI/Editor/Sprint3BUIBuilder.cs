@@ -19,8 +19,8 @@ namespace FishingRV.UI.Editor
     {
         const string Menu = "Tools/Serene Lake RV/Sprint 3B/";
         const float Scale = 0.0015f;
-        static readonly Color Ink = new Color32(246, 245, 225, 255);
-        static readonly Color Panel = new Color32(18, 40, 44, 255);
+        static readonly Color Ink = WorldUIStyle.Ink;
+        static readonly Color Panel = WorldUIStyle.Panel;
         static readonly Color Accent = new Color32(99, 214, 193, 255);
 
         [MenuItem(Menu + "1 - Crear UI de pesca en esta escena")]
@@ -210,7 +210,9 @@ namespace FishingRV.UI.Editor
             }
             var existing = SceneManager.GetActiveScene().GetRootGameObjects()
                 .SelectMany(r => r.GetComponentsInChildren<Transform>(true))
-                .FirstOrDefault(r => r.name == rootName);
+                .FirstOrDefault(r => r.name == rootName
+                    || (rootName == "UI_Juego_WorldSpace" && r.name == "UI_Pesca_World")
+                    || (rootName == "Pizarra_Tutorial_3D" && r.name == "PizarraTutorial"));
             if (!existing) return true;
             Selection.activeGameObject = existing.gameObject;
             Debug.LogWarning("Ya existe " + rootName + ". Se ha seleccionado; no se ha duplicado.");
@@ -329,15 +331,8 @@ namespace FishingRV.UI.Editor
             image.raycastTarget = true;
             var button = image.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
-            var colors = button.colors;
-            colors.normalColor = new Color32(27, 86, 93, 255);
-            colors.highlightedColor = new Color32(36, 119, 124, 255);
-            colors.pressedColor = new Color32(16, 59, 67, 255);
-            colors.selectedColor = colors.normalColor;
-            colors.disabledColor = new Color32(58, 69, 72, 255);
-            button.colors = colors;
-            button.navigation = new Navigation { mode = Navigation.Mode.None };
             Text(image.transform, "Texto", title, Vector2.zero, size - new Vector2(20, 6), 32);
+            WorldUIStyle.ApplyButton(button, title);
             return button;
         }
 

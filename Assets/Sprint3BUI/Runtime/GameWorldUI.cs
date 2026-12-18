@@ -46,6 +46,7 @@ namespace FishingRV.UI
 
         void OnEnable()
         {
+            WorldUIStyle.ApplyView(gameObject);
             if (nextLevelButton) nextLevelButton.onClick.AddListener(RequestNextLevel);
             if (retryButton) retryButton.onClick.AddListener(RequestRetry);
             if (menuButton) menuButton.onClick.AddListener(RequestMenu);

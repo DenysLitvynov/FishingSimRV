@@ -105,6 +105,21 @@ public sealed class MenuRVController : MonoBehaviour
         else BuildInstructionsPanel();
     }
 
+    void OnEnable()
+    {
+        // Acciones directas: no dependen de llamadas persistentes de una escena antigua.
+        if (gameButton) gameButton.onClick.AddListener(OpenGame);
+        if (videoButton) videoButton.onClick.AddListener(PlayVideo360);
+        if (instructionsButton) instructionsButton.onClick.AddListener(OpenInstructions);
+    }
+
+    void OnDisable()
+    {
+        if (gameButton) gameButton.onClick.RemoveListener(OpenGame);
+        if (videoButton) videoButton.onClick.RemoveListener(PlayVideo360);
+        if (instructionsButton) instructionsButton.onClick.RemoveListener(OpenInstructions);
+    }
+
     IEnumerator Start()
     {
         PlacePanel(menuCanvas, 0f);
@@ -165,15 +180,18 @@ public sealed class MenuRVController : MonoBehaviour
     // These public methods are connected to the three original Buttons in Menu.unity.
     public void PlayVideo360()
     {
+#if UNITY_EDITOR
+        Debug.Log("Menú: Ver tráiler pulsado con UI.", this);
+#endif
         if (videoMode || loadingGame || instructionsOpen) return;
         if (!headCamera || !introClip || !panoramicMaterial)
         {
-            SetInstruction("Falta la cámara, el vídeo o el material panorámico.");
+            ReportMenuProblem("Falta la cámara, el vídeo o el material panorámico.");
             return;
         }
         if (!panoramicMaterial.shader || !panoramicMaterial.shader.isSupported)
         {
-            SetInstruction("El material del vídeo no es compatible con este equipo.");
+            ReportMenuProblem("El material del vídeo no es compatible con este equipo.");
             return;
         }
 
@@ -210,10 +228,13 @@ public sealed class MenuRVController : MonoBehaviour
 
     public void OpenGame()
     {
+#if UNITY_EDITOR
+        Debug.Log("Menú: Minijuego pulsado con UI.", this);
+#endif
         if (loadingGame || videoMode || instructionsOpen) return;
-        if (!Application.CanStreamedLevelBeLoaded(gameSceneName))
+        if (!CanOpenGameScene())
         {
-            SetInstruction("Añade la escena Juego a Build Profiles > Scene List.");
+            ReportMenuProblem("Añade la escena Juego a Build Profiles > Scene List.");
             return;
         }
         loadingGame = true;
@@ -227,6 +248,9 @@ public sealed class MenuRVController : MonoBehaviour
 
     public void OpenInstructions()
     {
+#if UNITY_EDITOR
+        Debug.Log("Menú: Instrucciones pulsado con UI.", this);
+#endif
         if (loadingGame || videoMode || instructionsOpen) return;
         MenuRVAudio.InstructionsSelected();
         instructionsOpen = true;
@@ -264,10 +288,31 @@ public sealed class MenuRVController : MonoBehaviour
         OpenGame();
     }
 
+    bool CanOpenGameScene()
+    {
+        if (Application.CanStreamedLevelBeLoaded(gameSceneName)) return true;
+#if UNITY_EDITOR
+        // Un perfil de build puede tener otra lista. El simulador puede abrir
+        // Juego desde su asset sin depender de ese perfil del editor.
+        return UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEditor.SceneAsset>(
+            "Assets/Scenes/" + gameSceneName + ".unity") != null;
+#else
+        return false;
+#endif
+    }
+
     IEnumerator LoadGame()
     {
-        // Show the loading message before starting the scene transition.
         yield return null;
+#if UNITY_EDITOR
+        if (!Application.CanStreamedLevelBeLoaded(gameSceneName))
+        {
+            yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(
+                "Assets/Scenes/" + gameSceneName + ".unity",
+                new LoadSceneParameters(LoadSceneMode.Single));
+            yield break;
+        }
+#endif
         SceneManager.LoadSceneAsync(gameSceneName, LoadSceneMode.Single);
     }
 
@@ -512,6 +557,12 @@ public sealed class MenuRVController : MonoBehaviour
         RenderTexture.active = previous;
     }
 
+    void ReportMenuProblem(string message)
+    {
+        SetInstruction(message);
+        Debug.LogError(message, this);
+    }
+
     void SetInstruction(string text)
     {
         if (instructionText) instructionText.text = text;
@@ -537,16 +588,16 @@ public sealed class MenuRVController : MonoBehaviour
         root.GetComponent<TrackedDeviceGraphicRaycaster>().ignoreReversedGraphics = true;
         root.GetComponent<CanvasScaler>().dynamicPixelsPerUnit = 10f;
         var background = root.AddComponent<Image>();
-        background.color = new Color(0.025f, 0.06f, 0.09f, 0.98f);
+        WorldUIStyle.ApplyPanel(background);
         background.raycastTarget = false;
         progressText = MakeText(root.transform, "Estado", "", new Vector2(0f, 61f),
-            new Vector2(760f, 42f), 28f);
+            new Vector2(760f, 42f), 32f);
         pauseButton = MakeButton(root.transform, "Pausar", -255f, TogglePause, out pauseLabel);
         TMP_Text unused;
         restartButton = MakeButton(root.transform, "Reiniciar", 0f, RestartVideo, out unused);
-        MakeButton(root.transform, "Volver al menú", 255f, ReturnToMenu, out unused);
+        MakeButton(root.transform, "Volver", 255f, ReturnToMenu, out unused);
         MakeText(root.transform, "Ayuda", "Mira a tu alrededor · Selecciona con rayo y gatillo",
-            new Vector2(0f, -69f), new Vector2(760f, 30f), 23f);
+            new Vector2(0f, -69f), new Vector2(760f, 44f), 30f);
         root.SetActive(false);
     }
 
@@ -657,6 +708,7 @@ public sealed class MenuRVController : MonoBehaviour
         button.navigation = navigation;
         button.onClick.AddListener(() => { MenuRVAudio.Click(); action(); });
         label = MakeText(root.transform, "Texto", title, Vector2.zero, new Vector2(226f, 70f), 29f);
+        WorldUIStyle.ApplyButton(button, title, font);
         root.AddComponent<MenuRVButtonHover>();
         return button;
     }
@@ -674,7 +726,7 @@ public sealed class MenuRVController : MonoBehaviour
         label.font = font ? font : TMP_Settings.defaultFontAsset;
         label.text = text;
         label.fontSize = fontSize;
-        label.color = Color.white;
+        WorldUIStyle.ApplyText(label);
         label.alignment = TextAlignmentOptions.Center;
         label.raycastTarget = false;
         return label;

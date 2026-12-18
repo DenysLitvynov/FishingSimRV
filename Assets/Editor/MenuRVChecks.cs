@@ -37,18 +37,26 @@ public static class MenuRVChecks
             ValidateXR(scene, canvas, ref errors);
             var buttons = canvas.GetComponentsInChildren<Button>(false);
             if (buttons.Length != 3) Report("El menú debe tener exactamente tres botones activos; hay " + buttons.Length + ".", ref errors);
+            var controller = canvas.GetComponent<MenuRVController>();
+            string[] fields = { "gameButton", "videoButton", "instructionsButton" };
             string[] sprites = { "btn_minijuego", "btn_ver_trailer", "btn_instrucciones" };
             string[] methods = { "OpenGame", "PlayVideo360", "OpenInstructions" };
             for (int i = 0; i < sprites.Length; i++)
             {
                 var button = buttons.FirstOrDefault(item => item.image && item.image.sprite && item.image.sprite.name == sprites[i]);
                 if (!button) { Report("Falta el botón original " + sprites[i], ref errors); continue; }
-                if (button.onClick.GetPersistentEventCount() != 1
-                    || button.onClick.GetPersistentMethodName(0) != methods[i]
-                    || !(button.onClick.GetPersistentTarget(0) is MenuRVController))
-                    Report("Acción incorrecta en " + button.name, ref errors);
+                if (button.onClick.GetPersistentEventCount() != 0)
+                    Report("El botón debe usar la conexión de OnEnable, sin llamadas duplicadas: " + button.name, ref errors);
+                if (controller)
+                {
+                    var data = new SerializedObject(controller);
+                    if (data.FindProperty(fields[i]).objectReferenceValue != button)
+                        Report("Referencia incorrecta: " + fields[i], ref errors);
+                    var method = typeof(MenuRVController).GetMethod(methods[i]);
+                    if (method == null || method.ReturnType != typeof(void) || method.GetParameters().Length != 0)
+                        Report("Método del menú no importado: " + methods[i], ref errors);
+                }
             }
-            var controller = canvas.GetComponent<MenuRVController>();
             if (!controller) Report("Falta MenuRVController.", ref errors);
             else
             {
