@@ -32,6 +32,7 @@ public sealed class CanaPesca : MonoBehaviour
     public event Action Recogida;                 // el jugador ha hecho el gesto de recoger con la boya en el agua
     public event Action LanceCancelado;           // se soltó la caña o la boya no cayó en el agua
     public event Action<bool> CanaAgarrada;       // true al cogerla, false al soltarla
+    public event Action GatilloPulsado;           // se acaba de pulsar el gatillo con la caña en la mano
 
     [Header("Lanzamiento")]
     [Tooltip("Velocidad mínima de la punta (m/s) para que el gesto cuente como lanzamiento.")]
@@ -139,8 +140,11 @@ public sealed class CanaPesca : MonoBehaviour
         foreach (var raiz in escena.GetRootGameObjects())
         {
             var cana = Buscar(raiz.transform, NombreCana);
-            if (cana && !cana.GetComponent<CanaPesca>()) cana.gameObject.AddComponent<CanaPesca>();
-            if (cana) return;
+            if (!cana) continue;
+            if (!cana.GetComponent<CanaPesca>()) cana.gameObject.AddComponent<CanaPesca>();
+            // Tarea 4: espera, picada, ventana de recogida, captura y escape.
+            if (!cana.GetComponent<PescaPicada>()) cana.gameObject.AddComponent<PescaPicada>();
+            return;
         }
         Debug.LogWarning("CanaPesca: no encuentro el objeto 'Cana_Carrete' en la escena Juego.");
     }
@@ -416,6 +420,7 @@ public sealed class CanaPesca : MonoBehaviour
         // Al pulsar el gatillo el aro se queda fijo: ya se puede hacer el gesto sin que se mueva.
         destinoFijado = lanzamientoArmado && destinoValido;
         if (lanzamientoArmado || recogidaArmada) Vibrar(0.12f, 0.03f); // aviso: gatillo detectado
+        GatilloPulsado?.Invoke();
     }
 
     void SoltarGatillo()
