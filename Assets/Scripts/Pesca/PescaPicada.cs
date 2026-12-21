@@ -130,7 +130,7 @@ public sealed class PescaPicada : MonoBehaviour
         raizEfectos = new GameObject("Pesca (avisos y efectos)").transform;
         raizEfectos.SetParent(transform.parent, false);
 
-        exclamacion = CrearTexto("Aviso picada", "!", new Color(1f, 0.85f, 0.25f), 3f);
+        exclamacion = CrearTexto("Aviso picada", "!", new Color(1f, 0.85f, 0.25f), 4.2f);
         exclamacion.fontStyle = FontStyles.Bold;
         exclamacion.gameObject.SetActive(false);
 

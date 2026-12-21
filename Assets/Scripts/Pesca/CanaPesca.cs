@@ -779,6 +779,31 @@ public sealed class CanaPesca : MonoBehaviour
         }
     }
 
+    // ------------------------------------------------------------------ pruebas sin casco
+
+    /// <summary>Lanza la boya a un punto del agua sin hacer el gesto (pruebas en el editor).</summary>
+    public bool SimularLanzamiento(Vector3 destino)
+    {
+        if (EstadoActual != Estado.EnSoporte && EstadoActual != Estado.EnMano) return false;
+        destino.y = nivelAgua;
+        if (!HayAgua(destino)) return false;
+        Vector3 origenAgua = new Vector3(punta.position.x, nivelAgua, punta.position.z);
+        if (rutinaBoya != null) StopCoroutine(rutinaBoya);
+        rutinaBoya = StartCoroutine(Lanzar(destino, Vector3.Distance(origenAgua, destino)));
+        return true;
+    }
+
+    /// <summary>Hace como si el jugador hubiera hecho el gesto de recoger (pruebas en el editor).</summary>
+    public bool SimularRecogida()
+    {
+        if (EstadoActual != Estado.EnAgua) return false;
+        Recoger();
+        return true;
+    }
+
+    /// <summary>true si en ese punto hay agua (sin barco ni tierra encima).</summary>
+    public bool EsAgua(Vector3 punto) => HayAgua(punto);
+
     // ------------------------------------------------------------------ utilidades
 
     /// <summary>Vibración en el mando que sujeta la caña (también la usa la tarea 4).</summary>
