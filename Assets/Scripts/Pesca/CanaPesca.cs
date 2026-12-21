@@ -111,6 +111,12 @@ public sealed class CanaPesca : MonoBehaviour
     Coroutine rutinaBoya;
     float tiempoAgua;
     XRBaseInputInteractor.InputTriggerType modoGripAnterior;
+    Vector3 puntoAgua;        // donde flota la boya (sin el balanceo)
+
+    // Carrete: la manivela y el rotor giran al recoger.
+    Transform manivela, rotor;
+    Quaternion manivelaInicial, rotorInicial;
+    float giroCarrete;
 
     LineRenderer aro;
     LineRenderer onda;
@@ -185,6 +191,11 @@ public sealed class CanaPesca : MonoBehaviour
 
         origin = FindFirstObjectByType<XROrigin>();
         cabeza = origin && origin.Camera ? origin.Camera : Camera.main;
+
+        manivela = Buscar(transform, "Reel_Handle");
+        rotor = Buscar(transform, "Reel_Rotor");
+        if (manivela) manivelaInicial = manivela.localRotation;
+        if (rotor) rotorInicial = rotor.localRotation;
 
         ConfigurarAgarre();
         CrearSedal();
@@ -650,6 +661,7 @@ public sealed class CanaPesca : MonoBehaviour
         {
             EstadoActual = Estado.EnAgua;
             tiempoAgua = Time.time;
+            puntoAgua = destino;
             Hundimiento = 0f;
             Sonar(audioBoya, "ui_click_water", 0.9f);
             Vibrar(0.2f, 0.05f);
@@ -723,7 +735,8 @@ public sealed class CanaPesca : MonoBehaviour
             Vector3 p = Vector3.Lerp(inicio, destino, k);
             p.y += Mathf.Sin(k * Mathf.PI) * 0.6f;
             boya.position = p;
-            if (Agarrada && t < 0.9f) Vibrar(0.15f, 0.03f);
+            // La manivela gira más deprisa al principio y frena al llegar la boya.
+            GirarCarrete(Mathf.Lerp(1100f, 250f, k) * Time.deltaTime);
             yield return null;
         }
         if (audioCana.isPlaying) audioCana.Stop();
@@ -749,11 +762,19 @@ public sealed class CanaPesca : MonoBehaviour
                 boya.rotation = Quaternion.Slerp(boya.rotation, Quaternion.FromToRotation(Vector3.up, -desdePunta.normalized), 0.3f);
                 break;
             case Estado.EnAgua:
-                float oleaje = Mathf.Sin((Time.time - tiempoAgua) * 2.2f) * 0.008f;
-                Vector3 p = boya.position;
-                p.y = nivelAgua + oleaje - Hundimiento * 0.1f;
-                boya.position = p;
-                boya.rotation = Quaternion.Slerp(boya.rotation, Quaternion.identity, Time.deltaTime * 6f);
+                float tt = Time.time - tiempoAgua;
+                float h = Hundimiento;
+                // Al caer se hunde un poco y rebota; luego flota con el oleaje.
+                float rebote = -0.07f * Mathf.Exp(-tt * 5f) * Mathf.Cos(tt * 16f);
+                float oleaje = Mathf.Sin(tt * 2.2f) * 0.008f;
+                // Con el pez picando da tirones de lado además de hundirse.
+                Vector3 tiron = new Vector3(Mathf.Sin(tt * 17f), 0f, Mathf.Cos(tt * 13f)) * (0.045f * h);
+                // Flota 3 cm por encima del nivel: las olas del shader del agua suben hasta 5 cm y la taparían.
+                boya.position = new Vector3(puntoAgua.x, nivelAgua + 0.03f + rebote + oleaje - h * 0.1f, puntoAgua.z) + tiron;
+                var inclinacion = Quaternion.Euler(
+                    Mathf.Sin(tt * 1.7f) * 4f + h * Mathf.Sin(tt * 19f) * 18f, 0f,
+                    Mathf.Cos(tt * 1.3f) * 4f + h * Mathf.Cos(tt * 15f) * 14f);
+                boya.rotation = Quaternion.Slerp(boya.rotation, inclinacion, Time.deltaTime * 8f);
                 break;
             case Estado.Volando:
             case Estado.Recogiendo:
@@ -767,7 +788,8 @@ public sealed class CanaPesca : MonoBehaviour
         Vector3 a = punta.position;
         Vector3 b = boyaEnganche ? boyaEnganche.position : boya.position;
         float distancia = Vector3.Distance(a, b);
-        float caida = EstadoActual == Estado.EnAgua ? Mathf.Min(distancia * 0.08f, 1.2f)
+        // Con el pez picando el sedal se tensa.
+        float caida = EstadoActual == Estado.EnAgua ? Mathf.Min(distancia * 0.08f, 1.2f) * (1f - 0.8f * Hundimiento)
                     : EstadoActual == Estado.Volando ? distancia * 0.03f : 0f;
         Vector3 control = (a + b) * 0.5f + Vector3.down * caida;
         if (EstadoActual == Estado.EnAgua) control.y = Mathf.Max(control.y, nivelAgua + 0.02f);
@@ -810,6 +832,16 @@ public sealed class CanaPesca : MonoBehaviour
     public void Vibrar(float intensidad, float duracion)
     {
         if (mano) mano.SendHapticImpulse(intensidad, duracion);
+    }
+
+    // Gira la manivela (y el rotor, más deprisa) y da un clic de vibración por cada cuarto de vuelta.
+    void GirarCarrete(float grados)
+    {
+        float antes = giroCarrete;
+        giroCarrete += grados;
+        if (manivela) manivela.localRotation = manivelaInicial * Quaternion.AngleAxis(giroCarrete, Vector3.right);
+        if (rotor) rotor.localRotation = rotorInicial * Quaternion.AngleAxis(giroCarrete * 1.6f, Vector3.forward);
+        if (Agarrada && Mathf.FloorToInt(giroCarrete / 90f) != Mathf.FloorToInt(antes / 90f)) Vibrar(0.14f, 0.015f);
     }
 
     void Sonar(AudioSource fuente, string clip, float volumen)

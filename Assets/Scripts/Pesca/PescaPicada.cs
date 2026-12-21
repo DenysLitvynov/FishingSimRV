@@ -106,9 +106,13 @@ public sealed class PescaPicada : MonoBehaviour
     TextMeshPro exclamacion;
     LineRenderer anilloTiempo;
     Material materialAnillo;
+    Material materialOndas;
+    static readonly Color ColorAviso = new Color(1f, 0.85f, 0.25f);
+    static readonly Color ColorUrgente = new Color(1f, 0.38f, 0.28f);
 
     // Expositor del pez capturado.
     GameObject expositor;
+    Material materialHalo;
     Coroutine rutinaExpositor;
 
     AudioSource audioAgua;
@@ -134,8 +138,9 @@ public sealed class PescaPicada : MonoBehaviour
         exclamacion.fontStyle = FontStyles.Bold;
         exclamacion.gameObject.SetActive(false);
 
-        materialAnillo = CrearMaterial(new Color(1f, 0.85f, 0.25f));
+        materialAnillo = CrearMaterial(ColorAviso);
         anilloTiempo = CrearAnillo("Anillo tiempo picada", materialAnillo);
+        materialOndas = CrearMaterial(new Color(0.85f, 0.95f, 1f));
 
         var go = new GameObject("Audio pesca");
         go.transform.SetParent(raizEfectos, false);
@@ -168,6 +173,8 @@ public sealed class PescaPicada : MonoBehaviour
     {
         if (Instancia == this) Instancia = null;
         if (materialAnillo) Destroy(materialAnillo);
+        if (materialOndas) Destroy(materialOndas);
+        if (materialHalo) Destroy(materialHalo);
         if (raizEfectos) Destroy(raizEfectos.gameObject);
     }
 
@@ -212,20 +219,49 @@ public sealed class PescaPicada : MonoBehaviour
         anilloTiempo.enabled = true;
         Sonar(cana.Boya.position, "marker_found_chime", 1f);
         rutinaVibracion = StartCoroutine(VibrarPicada());
+        StartCoroutine(OndasPicada());
         if (ui) { ui.ShowBite(); OcultarAvisoUI(PezActual.ventana + 1.5f); }
         Debug.Log($"PescaPicada: ha picado {PezActual.especie} ({PezActual.nombreRareza}), ventana {PezActual.ventana:F1} s.");
         Picada?.Invoke(PezActual);
     }
 
+    const float FrecuenciaTirones = 7f; // rad/s: un tirón cada π/7 ≈ 0,45 s
+
     IEnumerator VibrarPicada()
     {
-        // Suave y a tirones, como el pez tirando de la boya.
-        for (int i = 0; i < 3 && FaseActual == Fase.Picando; i++)
+        // Suave y a tirones, al ritmo de los tirones de la boya, mientras dura la ventana.
+        cana.Vibrar(0.4f, 0.08f);
+        yield return new WaitForSeconds(Mathf.PI * 0.5f / FrecuenciaTirones);
+        while (FaseActual == Fase.Picando)
         {
-            cana.Vibrar(0.35f, 0.07f);
-            yield return new WaitForSeconds(0.16f);
+            cana.Vibrar(0.3f, 0.06f);
+            yield return new WaitForSeconds(Mathf.PI / FrecuenciaTirones);
         }
         rutinaVibracion = null;
+    }
+
+    IEnumerator OndasPicada()
+    {
+        // Ondas pequeñas alrededor de la boya mientras el pez tira.
+        while (FaseActual == Fase.Picando)
+        {
+            StartCoroutine(Onda(cana.Boya.position, 0.7f, 0.6f, materialOndas));
+            yield return new WaitForSeconds(0.32f);
+        }
+    }
+
+    IEnumerator Onda(Vector3 centro, float radio, float duracion, Material material)
+    {
+        var lr = CrearAnillo("Onda picada", material);
+        lr.enabled = true;
+        Vector3 c = new Vector3(centro.x, cana.NivelAgua + 0.02f, centro.z);
+        for (float t = 0f; t < 1f; t += Time.deltaTime / duracion)
+        {
+            Colocar(lr, c, Mathf.Lerp(0.06f, radio, t));
+            lr.widthMultiplier = Mathf.Lerp(0.035f, 0f, t);
+            yield return null;
+        }
+        Destroy(lr.gameObject);
     }
 
     void AlRecoger()
@@ -297,8 +333,8 @@ public sealed class PescaPicada : MonoBehaviour
             Escapar(false, cana.Boya.position);
             return;
         }
-        // La boya se hunde a tirones.
-        cana.Hundimiento = 0.55f + 0.45f * Mathf.Abs(Mathf.Sin(t * 11f));
+        // La boya se hunde a tirones: casi siempre asoma y cada tirón la mete bajo el agua.
+        cana.Hundimiento = 0.2f + 0.8f * Mathf.Pow(Mathf.Abs(Mathf.Sin(t * FrecuenciaTirones)), 3f);
     }
 
     void LateUpdate()
@@ -310,9 +346,17 @@ public sealed class PescaPicada : MonoBehaviour
 
         exclamacion.transform.position = new Vector3(boya.x, cana.NivelAgua, boya.z) + Vector3.up * (0.35f * escala);
         MirarAlJugador(exclamacion.transform);
-        exclamacion.transform.localScale = Vector3.one * escala * (1f + 0.12f * Mathf.Sin(Time.time * 14f));
+        // Aparece de golpe con un pequeño rebote y luego late.
+        float desde = Time.time - tiempoPicada;
+        float aparicion = desde < 0.25f ? Rebote(desde / 0.25f) : 1f;
+        exclamacion.transform.localScale = Vector3.one * escala * aparicion * (1f + 0.12f * Mathf.Sin(Time.time * 14f));
 
-        float restante = 1f - Mathf.Clamp01((Time.time - tiempoPicada) / PezActual.ventana);
+        float restante = 1f - Mathf.Clamp01(desde / PezActual.ventana);
+        // Amarillo al picar, rojo cuando se acaba el tiempo.
+        Color c = Color.Lerp(ColorUrgente, ColorAviso, restante);
+        exclamacion.color = c;
+        if (materialAnillo.HasProperty("_BaseColor")) materialAnillo.SetColor("_BaseColor", c);
+        materialAnillo.color = c;
         anilloTiempo.widthMultiplier = 0.035f * escala;
         Colocar(anilloTiempo, new Vector3(boya.x, cana.NivelAgua + 0.03f, boya.z), Mathf.Lerp(0.08f, 0.55f, restante) * escala);
     }
@@ -322,8 +366,16 @@ public sealed class PescaPicada : MonoBehaviour
     void MostrarPez(Pez pez, Vector3 desde)
     {
         if (rutinaExpositor != null) StopCoroutine(rutinaExpositor);
-        if (expositor) Destroy(expositor);
+        QuitarExpositor();
         rutinaExpositor = StartCoroutine(Expositor(pez, desde));
+    }
+
+    void QuitarExpositor()
+    {
+        if (expositor) Destroy(expositor);
+        if (materialHalo) Destroy(materialHalo);
+        expositor = null;
+        materialHalo = null;
     }
 
     IEnumerator Expositor(Pez pez, Vector3 desde)
@@ -346,7 +398,21 @@ public sealed class PescaPicada : MonoBehaviour
             $"<b>{pez.especie}</b>\n<color=#{ColorUtility.ToHtmlStringRGB(pez.color)}>{pez.nombreRareza}</color>  ·  +{pez.puntos} puntos",
             Color.white, 0.32f);
         etiqueta.transform.SetParent(expositor.transform, false);
-        etiqueta.transform.localPosition = Vector3.down * (AltoModelo(modelo) * 0.5f + 0.09f);
+
+        // Halo del color de la rareza alrededor del pez (cabe entero aunque gire) y burbujas que suben.
+        materialHalo = CrearMaterial(pez.color);
+        float radioHalo = MedidaModelo(modelo) * 0.58f + 0.03f;
+        var halo = CrearCirculo("Halo rareza", materialHalo, radioHalo, 64);
+        halo.transform.SetParent(expositor.transform, false);
+        float anchoHalo = pez.rareza >= 3 ? 0.012f : 0.008f;
+        // Encima del halo: ahí no tapa ni la tapan los paneles del marcador, que quedan más abajo.
+        etiqueta.transform.localPosition = Vector3.up * (radioHalo + 0.08f);
+        var burbujas = new LineRenderer[6];
+        for (int i = 0; i < burbujas.Length; i++)
+        {
+            burbujas[i] = CrearCirculo("Burbuja", materialHalo, Mathf.Lerp(0.008f, 0.016f, (i * 0.37f) % 1f), 12);
+            burbujas[i].transform.SetParent(halo.transform, false);
+        }
 
         // Salto desde el agua hasta delante de la cara.
         const float vuelo = 0.75f;
@@ -361,6 +427,7 @@ public sealed class PescaPicada : MonoBehaviour
             expositor.transform.localScale = Vector3.one * Mathf.Lerp(0.35f, 1f, k);
             etiqueta.gameObject.SetActive(t > 0.7f);
             MirarAlJugador(etiqueta.transform);
+            halo.widthMultiplier = 0f;
             yield return null;
         }
         expositor.transform.position = destino;
@@ -372,19 +439,62 @@ public sealed class PescaPicada : MonoBehaviour
         for (float t = 0f; t < duracionExpositor && !cerrarExpositor; t += Time.deltaTime)
         {
             MirarAlJugador(etiqueta.transform);
+            MirarAlJugador(halo.transform);
+            // El halo se abre al llegar el pez y luego respira despacio.
+            float abrir = Mathf.Clamp01(t / 0.3f);
+            halo.transform.localScale = Vector3.one * (Rebote(abrir) * (1f + 0.04f * Mathf.Sin(t * 4f)));
+            halo.widthMultiplier = anchoHalo * abrir;
+            for (int i = 0; i < burbujas.Length; i++)
+            {
+                // Cada burbuja sube por el borde del halo y se apaga arriba.
+                float k = (t * 0.6f + i / (float)burbujas.Length) % 1f;
+                float lado = (i % 2 == 0 ? 1f : -1f) * (0.75f + 0.2f * Mathf.Sin(i * 2.3f + t * 2f));
+                burbujas[i].transform.localPosition = new Vector3(lado * radioHalo, Mathf.Lerp(-0.8f, 0.9f, k) * radioHalo, 0f);
+                burbujas[i].widthMultiplier = 0.004f * abrir * Mathf.Sin(k * Mathf.PI);
+            }
             yield return null;
         }
 
         // Se encoge y desaparece.
         for (float t = 0f; t < 1f; t += Time.deltaTime / 0.25f)
         {
-            if (!expositor) yield break;
+            if (!expositor) { QuitarExpositor(); yield break; }
             expositor.transform.localScale = Vector3.one * (1f - t);
             yield return null;
         }
-        Destroy(expositor);
-        expositor = null;
+        QuitarExpositor();
         rutinaExpositor = null;
+    }
+
+    // Círculo en el plano XY local (se orienta con su transform hacia el jugador).
+    static LineRenderer CrearCirculo(string nombre, Material material, float radio, int puntos)
+    {
+        var go = new GameObject(nombre);
+        var lr = go.AddComponent<LineRenderer>();
+        lr.useWorldSpace = false;
+        lr.loop = true;
+        lr.positionCount = puntos;
+        lr.alignment = LineAlignment.TransformZ;
+        lr.numCornerVertices = 2;
+        lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        lr.receiveShadows = false;
+        lr.sharedMaterial = material;
+        for (int i = 0; i < puntos; i++)
+        {
+            float a = i * Mathf.PI * 2f / puntos;
+            lr.SetPosition(i, new Vector3(Mathf.Cos(a) * radio, Mathf.Sin(a) * radio, 0f));
+        }
+        lr.widthMultiplier = 0f;
+        return lr;
+    }
+
+    // 0 -> 1 pasando un poco de 1 (efecto de aparición).
+    static float Rebote(float t)
+    {
+        t = Mathf.Clamp01(t);
+        const float s = 1.7f;
+        float u = t - 1f;
+        return 1f + (s + 1f) * u * u * u + s * u * u;
     }
 
     bool cerrarExpositor;
@@ -424,14 +534,14 @@ public sealed class PescaPicada : MonoBehaviour
         return modelo;
     }
 
-    static float AltoModelo(GameObject modelo)
+    // Medida mayor del pez (su largo), para que el halo lo rodee entero mientras gira.
+    static float MedidaModelo(GameObject modelo)
     {
         var rs = modelo.GetComponentsInChildren<Renderer>();
-        if (rs.Length == 0) return 0.15f;
+        if (rs.Length == 0) return 0.3f;
         var b = rs[0].bounds;
         foreach (var r in rs) b.Encapsulate(r.bounds);
-        // Mientras gira puede verse de lado o de frente: altura real más algo de margen.
-        return Mathf.Max(b.size.y, 0.1f);
+        return Mathf.Max(b.size.x, b.size.y, b.size.z);
     }
 
     // ------------------------------------------------------------------ mensajes y efectos
@@ -562,6 +672,8 @@ public sealed class PescaPicada : MonoBehaviour
         t.rectTransform.sizeDelta = new Vector2(4f, 1f);
         t.outlineColor = new Color(0.02f, 0.05f, 0.08f, 1f);
         t.outlineWidth = 0.22f;
+        // Por encima de los paneles del mundo (marcador, avisos), que se dibujan después del texto.
+        t.renderer.sortingOrder = 100;
         return t;
     }
 

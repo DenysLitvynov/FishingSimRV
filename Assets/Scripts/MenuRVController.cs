@@ -37,9 +37,6 @@ public sealed class MenuRVController : MonoBehaviour
     [SerializeField] Material panoramicMaterial;
     [SerializeField] string gameSceneName = "Juego";
 
-    [Header("Panel en el mundo")]
-    [SerializeField, Range(1f, 2f)] float panelDistance = 1.7f;
-
     const int UILayer = 5;
     const string DefaultInstruction = "Apunta con el rayo y pulsa el gatillo";
     readonly Dictionary<GameObject, int> rigLayers = new Dictionary<GameObject, int>();
@@ -456,18 +453,8 @@ public sealed class MenuRVController : MonoBehaviour
         menuGroup.blocksRaycasts = visible;
     }
 
-    void PlacePanel(Canvas canvas, float heightOffset)
-    {
-        //if (!headCamera || !canvas) return;
-        //var forward = Vector3.ProjectOnPlane(headCamera.transform.forward, Vector3.up);
-        //if (forward.sqrMagnitude < 0.01f)
-        //    forward = origin ? origin.transform.forward : Vector3.forward;
-        //forward.y = 0f;
-        //forward.Normalize();
-        //canvas.transform.SetPositionAndRotation(
-        //    headCamera.transform.position + forward * panelDistance + Vector3.up * heightOffset,
-        //    Quaternion.LookRotation(forward, Vector3.up));
-    }
+    // El menú está colocado a mano en la escena: no se mueve delante de la cabeza.
+    void PlacePanel(Canvas canvas, float heightOffset) { }
 
     void AlignAuxiliaryPanel(Canvas panel, float heightOffset)
     {
