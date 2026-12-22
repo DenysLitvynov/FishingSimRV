@@ -64,7 +64,7 @@ public sealed class PartidaPesca : MonoBehaviour
     [Header("Niveles (Tabla 5, valores iniciales a ajustar en las pruebas)")]
     [SerializeField] Nivel[] niveles =
     {
-        new Nivel { duracion = 180f, objetivo = 100, probabilidad = new[] { 60f, 35f,  5f,  0f,  0f } },
+        new Nivel { duracion = 180f, objetivo = 100, probabilidad = new[] { 55f, 35f, 10f,  0f,  0f } },
         new Nivel { duracion = 180f, objetivo = 180, probabilidad = new[] { 35f, 35f, 20f, 10f,  0f } },
         new Nivel { duracion = 240f, objetivo = 350, probabilidad = new[] { 20f, 25f, 25f, 20f, 10f } },
     };
@@ -76,14 +76,18 @@ public sealed class PartidaPesca : MonoBehaviour
     [Tooltip("Espera (s) entre que se va una marca y aparece otra.")]
     [SerializeField] Vector2 esperaNuevaMarca = new Vector2(1.5f, 4f);
     [Tooltip("Distancia (m) desde el jugador. Se ajusta al alcance de la caña.")]
-    [SerializeField] Vector2 distanciaMarcas = new Vector2(6f, 13f);
-    [SerializeField] float separacionMarcas = 4f;
+    [SerializeField] Vector2 distanciaMarcas = new Vector2(9f, 19f);
+    [Tooltip("Metros más lejos por cada grado de rareza: los peces valiosos aparecen más lejos.")]
+    [SerializeField] float lejaniaPorRareza = 1.2f;
+    [SerializeField] float separacionMarcas = 5f;
 
     [Header("Ritmo")]
     [Tooltip("Segundos entre el aviso de inicio de nivel y el primer momento en que se puede pescar.")]
     [SerializeField] float preparacion = 4f;
     [Tooltip("Si se acaba el tiempo con el pez picando, se espera hasta este tiempo para que se pueda sacar.")]
     [SerializeField] float descuentoMaximo = 2.5f;
+    [Tooltip("Lo mismo con un pez grande peleando, que tarda más en salir.")]
+    [SerializeField] float descuentoPelea = 25f;
 
     const string NombreEscena = "Juego";
     const string ClaveRecord = "FishingSimRV.Record";
@@ -108,6 +112,8 @@ public sealed class PartidaPesca : MonoBehaviour
     int puntosAntesDelNivel;     // para volver a ellos al repetir el nivel
     float tiempoPreparacion;
     float tiempoDescuento;
+    bool descuentoDePelea;
+    float continuarSolo = -1f;    // sin panel de fin de nivel: segundos para seguir solo
     float esperaMarca;
     int marcasDeseadas;
     int ultimoSegundo = -1;
@@ -265,6 +271,7 @@ public sealed class PartidaPesca : MonoBehaviour
 
     void EmpezarNivel(int nivel)
     {
+        continuarSolo = -1f;
         QuitarMarcas();
         if (cana) cana.RecogerBoya();
         if (picada) picada.Cancelar();
@@ -309,19 +316,35 @@ public sealed class PartidaPesca : MonoBehaviour
                 if (TiempoRestante <= 0f)
                 {
                     // Si el pez está picando justo al acabar, se le deja sacarlo.
-                    if (picada && picada.FaseActual == PescaPicada.Fase.Picando)
+                    if (picada && picada.PezEnJuego)
                     {
                         EstadoActual = Estado.Descuento;
-                        tiempoDescuento = descuentoMaximo;
+                        descuentoDePelea = picada.FaseActual == PescaPicada.Fase.Peleando;
+                        tiempoDescuento = descuentoDePelea ? descuentoPelea : descuentoMaximo;
                         PescaPicada.PermitirPicadas = false;
                     }
                     else TerminarNivel();
                 }
                 break;
 
+            case Estado.FinNivel:
+                if (continuarSolo > 0f && (continuarSolo -= Time.deltaTime) <= 0f)
+                {
+                    continuarSolo = -1f;
+                    if (UltimoNivelSuperado) SiguienteNivel();
+                    else ReiniciarNivel();
+                }
+                break;
+
             case Estado.Descuento:
+                // Si el pez que picaba resulta ser grande y empieza la pelea, se le da más tiempo.
+                if (!descuentoDePelea && picada && picada.FaseActual == PescaPicada.Fase.Peleando)
+                {
+                    descuentoDePelea = true;
+                    tiempoDescuento = descuentoPelea;
+                }
                 tiempoDescuento -= Time.deltaTime;
-                if (tiempoDescuento <= 0f || !picada || picada.FaseActual != PescaPicada.Fase.Picando) TerminarNivel();
+                if (tiempoDescuento <= 0f || !picada || !picada.PezEnJuego) TerminarNivel();
                 break;
         }
         ActualizarMarcador(false);
@@ -382,14 +405,14 @@ public sealed class PartidaPesca : MonoBehaviour
         }
 
         int puntosNivel = superado ? puntosAcumulados - puntosAntesDelNivel : Puntos;
-        string capturas = ResumenCapturas(capturasNivel);
+        string capturas = ResumenCapturas(capturasNivel, HayPanelFinNivel);
         string titulo, detalle;
         if (superado && ultimo)
         {
             titulo = "¡Has completado el juego!";
             detalle = $"Puntos del nivel: {puntosNivel} / {Objetivo}\nPuntos totales: <b>{total}</b>"
                     + (nuevoRecord ? "  ·  ¡Nuevo récord!" : $"  ·  Récord: {Record}")
-                    + "\n" + ResumenCapturas(capturasPartida);
+                    + "\n" + ResumenCapturas(capturasPartida, HayPanelFinNivel);
         }
         else if (superado)
         {
@@ -401,7 +424,17 @@ public sealed class PartidaPesca : MonoBehaviour
             titulo = "Inténtalo otra vez";
             detalle = $"Puntos: <b>{puntosNivel}</b> / {Objetivo}\nTe han faltado {Objetivo - puntosNivel} puntos\n{capturas}";
         }
-        if (ui) ui.ShowLevelEnd(titulo, detalle, superado && !ultimo, true);
+        if (HayPanelFinNivel) ui.ShowLevelEnd(titulo, detalle, superado && !ultimo, true);
+        else
+        {
+            // Sin el marcador de la tarea 7 (se va a sustituir): el resultado sale delante del jugador
+            // y la partida sigue sola, al siguiente nivel o repitiendo este.
+            bool sigue = !(superado && ultimo);
+            MostrarAviso(titulo, detalle + (sigue ? (superado ? "\n<size=70%>El siguiente nivel empieza enseguida</size>"
+                                                                : "\n<size=70%>El nivel vuelve a empezar enseguida</size>") : ""),
+                         superado ? new Color(1f, 0.9f, 0.55f) : new Color(1f, 0.72f, 0.6f), sigue ? 8f : 15f);
+            continuarSolo = sigue ? 8.5f : -1f;
+        }
         Sonar(superado ? "minigame_ding_splash" : "movement_water_swish", 0.9f);
         if (cana && cana.Agarrada) cana.Vibrar(superado ? 0.8f : 0.3f, superado ? 0.3f : 0.15f);
         ActualizarMarcador(true);
@@ -409,7 +442,10 @@ public sealed class PartidaPesca : MonoBehaviour
         NivelTerminado?.Invoke(NivelActual, superado);
     }
 
-    static string ResumenCapturas(int[] capturas)
+    // El panel de fin de nivel es del marcador de la tarea 7. Si se quita o se desactiva, la partida sigue sin él.
+    bool HayPanelFinNivel => ui && ui.gameObject.activeInHierarchy;
+
+    static string ResumenCapturas(int[] capturas, bool fondoClaro = true)
     {
         int total = 0;
         foreach (var c in capturas) total += c;
@@ -419,7 +455,9 @@ public sealed class PartidaPesca : MonoBehaviour
             if (capturas[i] > 0)
             {
                 // Más oscuro que el color de la rareza: el panel es claro y los tonos pastel no se leerían.
-                Color c = Color.Lerp(PescaPicada.Peces[i].color, Color.black, i == 0 ? 0.6f : 0.45f);
+                // Sin el panel (texto sobre el paisaje) se usa el color de la rareza tal cual.
+                Color c = fondoClaro ? Color.Lerp(PescaPicada.Peces[i].color, Color.black, i == 0 ? 0.6f : 0.45f)
+                                     : PescaPicada.Peces[i].color;
                 partes.Add($"<color=#{ColorUtility.ToHtmlStringRGB(c)}>{capturas[i]} {PescaPicada.Peces[i].especie}</color>");
             }
         return "Capturas: " + string.Join(", ", partes);
@@ -546,8 +584,8 @@ public sealed class PartidaPesca : MonoBehaviour
 
     void CrearMarca()
     {
-        if (!BuscarSitio(out var punto)) return;
         int rareza = ElegirRareza();
+        if (!BuscarSitio(rareza, out var punto)) return;
         var marca = MarcaPesca.Crear(raizMarcas, punto, rareza, duracionMarca);
         marca.AlTerminar = AlTerminarMarca;
         marcas.Add(marca);
@@ -569,7 +607,7 @@ public sealed class PartidaPesca : MonoBehaviour
         CanaPesca.Marcas.Clear();
     }
 
-    bool BuscarSitio(out Vector3 punto)
+    bool BuscarSitio(int rareza, out Vector3 punto)
     {
         punto = default;
         Transform referencia = cabeza ? cabeza.transform : transform;
@@ -585,6 +623,8 @@ public sealed class PartidaPesca : MonoBehaviour
             dMax = Mathf.Min(dMax, cana.DistanciaMaxima - 1.5f);
             if (dMax < dMin) dMax = dMin;
         }
+        // Cuanto más raro el pez, más lejos: el lance largo tiene premio.
+        dMin = Mathf.Min(dMin + rareza * lejaniaPorRareza, dMax);
 
         for (int intento = 0; intento < 40; intento++)
         {
