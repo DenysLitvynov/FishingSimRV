@@ -17,7 +17,8 @@ using UnityEngine.XR.Interaction.Toolkit.Interactors;
 // El sedal es un LineRenderer de la punta de la caña a la boya.
 // Indicador de destino: con la caña en la mano, un aro en el agua marca dónde apunta la punta.
 // Al pulsar el gatillo el aro se fija (amarillo) y, si el gesto va hacia él, la boya cae dentro.
-// Si hay una marca de pesca registrada cerca del aro, la boya cae en la marca (ayuda de puntería).
+// Si hay una marca de pesca registrada cerca del aro, el aro se pega a ella (verde) y la boya
+// cae en la marca (ayuda de puntería).
 // Se monta solo al cargar la escena Juego (no hace falta tocar la escena) y expone
 // eventos para la tarea 4 (picada, ventana de recogida, captura).
 [DisallowMultipleComponent]
@@ -44,7 +45,7 @@ public sealed class CanaPesca : MonoBehaviour
 
     [Header("Recogida")]
     [Tooltip("Velocidad (m/s) de la punta hacia el jugador o hacia arriba para reconocer el gesto de recoger.")]
-    [SerializeField] float velocidadMinimaRecoger = 1.1f;
+    [SerializeField] float velocidadMinimaRecoger = 1.0f;
     [SerializeField] float duracionRecogida = 0.7f;
 
     [Header("Indicador de destino")]
@@ -67,6 +68,16 @@ public sealed class CanaPesca : MonoBehaviour
     public static readonly List<Transform> Marcas = new List<Transform>();
     public static void RegistrarMarca(Transform marca) { if (marca && !Marcas.Contains(marca)) Marcas.Add(marca); }
     public static void QuitarMarca(Transform marca) { Marcas.Remove(marca); }
+
+    /// <summary>
+    /// false durante la pausa o entre niveles: la caña se puede coger y soltar, pero no lanza
+    /// ni recoge y no se ve el aro. La lógica del juego (tarea 5) lo cambia.
+    /// </summary>
+    public static bool PermitirPesca = true;
+
+    /// <summary>Alcance del lanzamiento (m), para colocar las marcas donde se puedan alcanzar.</summary>
+    public float DistanciaMinima => distanciaMinima;
+    public float DistanciaMaxima => distanciaMaxima;
 
     /// <summary>Punto del agua al que apunta la caña (solo válido si HayDestino).</summary>
     public Vector3 Destino => destinoApuntado;
@@ -128,6 +139,8 @@ public sealed class CanaPesca : MonoBehaviour
     const int PuntosAro = 48;
     static readonly Color ColorApuntando = new Color(0.45f, 0.9f, 1f);
     static readonly Color ColorFijado = new Color(1f, 0.82f, 0.25f);
+    static readonly Color ColorEnMarca = new Color(0.55f, 1f, 0.62f);
+    Transform marcaApuntada;  // marca sobre la que está el aro (el aro se pega a ella)
 
     struct Muestra { public float t; public Vector3 v; }
 
@@ -143,6 +156,9 @@ public sealed class CanaPesca : MonoBehaviour
     static void AlCargarEscena(Scene escena, LoadSceneMode modo)
     {
         if (escena.name != NombreEscena) return;
+        // Cada partida empieza limpia, aunque se vuelva del menú o se recargue la escena.
+        Marcas.Clear();
+        PermitirPesca = true;
         foreach (var raiz in escena.GetRootGameObjects())
         {
             var cana = Buscar(raiz.transform, NombreCana);
@@ -419,7 +435,7 @@ public sealed class CanaPesca : MonoBehaviour
 
     // Los eventos de activar del interactable se usan como respaldo; el gatillo se lee
     // directamente del mando en Update (LeerGatillo) para no depender de ellos.
-    void AlPulsarGatillo(ActivateEventArgs args) { if (!gatillo) PulsarGatillo(); }
+    void AlPulsarGatillo(ActivateEventArgs args) { if (!gatillo && PermitirPesca) PulsarGatillo(); }
     void AlSoltarGatillo(DeactivateEventArgs args) { if (gatillo && !LeerGatillo(true)) SoltarGatillo(); }
 
     void PulsarGatillo()
@@ -455,11 +471,26 @@ public sealed class CanaPesca : MonoBehaviour
     void Update()
     {
         MedirPunta();
+        if (!PermitirPesca)
+        {
+            // Pausa o fin de nivel: no se arma ningún gesto. Al volver hay que pulsar el gatillo otra vez.
+            lanzamientoArmado = recogidaArmada = false;
+            destinoFijado = false;
+            gatillo = Agarrada && LeerGatillo(gatillo);
+            return;
+        }
         if (Agarrada)
         {
             bool pulsado = LeerGatillo(gatillo);
             if (pulsado && !gatillo) PulsarGatillo();
             else if (!pulsado && gatillo) SoltarGatillo();
+        }
+        // Si el gatillo sigue pulsado desde el lanzamiento, la recogida se arma sola cuando la boya
+        // lleva un momento en el agua: así un tirón al picar el pez cuenta sin soltar y volver a pulsar.
+        if (gatillo && !recogidaArmada && EstadoActual == Estado.EnAgua && Time.time - tiempoAgua > 0.6f)
+        {
+            recogidaArmada = true;
+            muestras.Clear();
         }
         // Con el gatillo pulsado, el lanzamiento sale solo al terminar el golpe de caña,
         // aunque el jugador tarde en soltar el gatillo.
@@ -495,17 +526,34 @@ public sealed class CanaPesca : MonoBehaviour
 
     void ActualizarDestino()
     {
-        bool apuntando = Agarrada && EstadoActual == Estado.EnMano;
-        if (apuntando && !destinoFijado) destinoValido = CalcularDestino(out destinoApuntado);
+        bool apuntando = Agarrada && EstadoActual == Estado.EnMano && PermitirPesca;
+        if (apuntando && !destinoFijado)
+        {
+            destinoValido = CalcularDestino(out destinoApuntado);
+            // Si el aro pasa cerca de una marca de pesca se pega a ella (verde) y el mando da un toque:
+            // así se sabe antes de lanzar que la boya caerá en la marca.
+            var marca = destinoValido ? MarcaCercana(destinoApuntado) : null;
+            if (marca)
+            {
+                Vector3 enMarca = new Vector3(marca.position.x, nivelAgua, marca.position.z);
+                if (HayAgua(enMarca)) destinoApuntado = enMarca;
+                else marca = null;
+            }
+            if (marca && marca != marcaApuntada) Vibrar(0.12f, 0.025f);
+            marcaApuntada = marca;
+        }
+        if (!apuntando) marcaApuntada = null;
         bool visible = apuntando && destinoValido;
         if (aro) aro.enabled = visible;
         if (!visible || !aro) return;
 
-        float radio = destinoFijado ? radioDestino : radioDestino * (1f + 0.07f * Mathf.Sin(Time.time * 5f));
+        float radio = destinoFijado ? radioDestino
+                    : marcaApuntada ? radioDestino * (0.85f + 0.1f * Mathf.Sin(Time.time * 9f))
+                    : radioDestino * (1f + 0.07f * Mathf.Sin(Time.time * 5f));
         ColocarAro(aro, destinoApuntado + Vector3.up * 0.03f, radio);
         if (materialAro)
         {
-            Color c = destinoFijado ? ColorFijado : ColorApuntando;
+            Color c = destinoFijado ? ColorFijado : marcaApuntada ? ColorEnMarca : ColorApuntando;
             if (materialAro.HasProperty("_BaseColor")) materialAro.SetColor("_BaseColor", c);
             else materialAro.color = c;
         }
@@ -825,6 +873,19 @@ public sealed class CanaPesca : MonoBehaviour
 
     /// <summary>true si en ese punto hay agua (sin barco ni tierra encima).</summary>
     public bool EsAgua(Vector3 punto) => HayAgua(punto);
+
+    /// <summary>
+    /// Trae la boya sin contar como recogida (fin de nivel, reinicio...). Avisa con LanceCancelado,
+    /// así la picada en curso se corta sin dar el pez por escapado.
+    /// </summary>
+    public void RecogerBoya()
+    {
+        if (EstadoActual != Estado.Volando && EstadoActual != Estado.EnAgua) return;
+        lanzamientoArmado = recogidaArmada = false;
+        LanceCancelado?.Invoke();
+        if (rutinaBoya != null) StopCoroutine(rutinaBoya);
+        rutinaBoya = StartCoroutine(TraerBoya());
+    }
 
     // ------------------------------------------------------------------ utilidades
 

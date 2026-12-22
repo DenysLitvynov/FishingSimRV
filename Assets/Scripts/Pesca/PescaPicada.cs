@@ -16,6 +16,8 @@ using UnityEngine;
 //    - Se agota la ventana: «Se ha escapado».
 // Se monta sola junto a CanaPesca. No suma puntos ni lleva el tiempo: eso es de la tarea 5,
 // que recibe los eventos PezCapturado / PezEscapado y puede decidir la rareza de cada marca.
+// Los avisos de picada, captura y escape de la interfaz (ShowBite, ShowCapture, ShowEscaped)
+// ya los da esta clase; la tarea 5 solo actualiza marcador, fin de nivel y pausa.
 [DisallowMultipleComponent]
 [RequireComponent(typeof(CanaPesca))]
 public sealed class PescaPicada : MonoBehaviour
@@ -68,9 +70,37 @@ public sealed class PescaPicada : MonoBehaviour
     /// <summary>false para que no piquen peces (pausa, fin de nivel...).</summary>
     public static bool PermitirPicadas = true;
 
+    /// <summary>
+    /// true: solo pica si la boya cae en una marca, aunque en ese momento no haya ninguna en el agua.
+    /// false (por defecto): sin marcas en el agua pica en cualquier sitio, para probar sin la tarea 5.
+    /// </summary>
+    public static bool SoloEnMarcas = false;
+
     public event Action<Pez> Picada;                      // el pez ha picado
     public event Action<Pez, Transform> PezCapturado;     // pez y marca (null si no había marca)
     public event Action<Pez, bool, Transform> PezEscapado; // pez, true si fue por recoger demasiado pronto, marca
+    /// <summary>El pez de delante de la cara se va (a los 3 s o con el gatillo). Pez y dónde estaba.</summary>
+    public event Action<Pez, Vector3> ExpositorCerrado;
+
+    /// <summary>Marca en la que está pescando la boya ahora (null si ninguna). No conviene quitarla mientras tanto.</summary>
+    public Transform MarcaActual => marcaActual;
+
+    // Valores por defecto en cada carga de la escena Juego (también sin recargar el dominio al dar a Play).
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ReiniciarEstaticos()
+    {
+        UnityEngine.SceneManagement.SceneManager.sceneLoaded -= AlCargarEscena;
+        UnityEngine.SceneManagement.SceneManager.sceneLoaded += AlCargarEscena;
+        AlCargarEscena(default, default);
+    }
+
+    static void AlCargarEscena(UnityEngine.SceneManagement.Scene escena, UnityEngine.SceneManagement.LoadSceneMode modo)
+    {
+        Nivel = 1;
+        RarezaDeMarca = null;
+        PermitirPicadas = true;
+        SoloEnMarcas = false;
+    }
 
     public enum Fase { SinPez, Esperando, Picando }
     public Fase FaseActual { get; private set; } = Fase.SinPez;
@@ -185,7 +215,7 @@ public sealed class PescaPicada : MonoBehaviour
         Cancelar();
         marcaActual = MarcaCercana(punto);
         // Con marcas en el agua (tarea 5) solo pica si la boya ha caído en una marca.
-        bool hayPez = marcaActual || !HayMarcas();
+        bool hayPez = marcaActual || (!SoloEnMarcas && !HayMarcas());
         PezActual = hayPez ? Peces[ElegirRareza(marcaActual)] : null;
         FaseActual = hayPez ? Fase.Esperando : Fase.SinPez;
         rutinaEspera = StartCoroutine(hayPez ? Esperar() : AvisarSinPez());
@@ -229,12 +259,13 @@ public sealed class PescaPicada : MonoBehaviour
 
     IEnumerator VibrarPicada()
     {
-        // Suave y a tirones, al ritmo de los tirones de la boya, mientras dura la ventana.
-        cana.Vibrar(0.4f, 0.08f);
+        // A tirones, al ritmo de los tirones de la boya, mientras dura la ventana. El primero más
+        // marcado para que se note aunque se esté mirando a otro lado; después algo más suaves.
+        cana.Vibrar(0.6f, 0.12f);
         yield return new WaitForSeconds(Mathf.PI * 0.5f / FrecuenciaTirones);
         while (FaseActual == Fase.Picando)
         {
-            cana.Vibrar(0.3f, 0.06f);
+            cana.Vibrar(0.4f, 0.07f);
             yield return new WaitForSeconds(Mathf.PI / FrecuenciaTirones);
         }
         rutinaVibracion = null;
@@ -288,7 +319,7 @@ public sealed class PescaPicada : MonoBehaviour
         var marca = marcaActual;
         Cancelar();
         Debug.Log($"PescaPicada: capturado {pez.especie} ({pez.puntos} puntos).");
-        cana.Vibrar(0.9f, 0.3f);
+        cana.Vibrar(1f, 0.35f);
         Sonar(boya, "minigame_ding_splash", 1f);
         StartCoroutine(Anillos(boya, pez.color));
         if (ui) { ui.ShowCapture(pez.especie, pez.nombreRareza, pez.puntos); OcultarAvisoUI(duracionExpositor + 0.5f); }
@@ -385,7 +416,9 @@ public sealed class PescaPicada : MonoBehaviour
         Vector3 delante = cabeza ? Vector3.ProjectOnPlane(cabeza.transform.forward, Vector3.up) : transform.forward;
         if (delante.sqrMagnitude < 0.01f) delante = Vector3.forward;
         delante.Normalize();
-        Vector3 destino = ojos + delante * distanciaExpositor - Vector3.up * 0.04f;
+        // Si delante hay una pared (cabina, mástil...) el pez se acerca para no quedar metido dentro.
+        float distancia = Mathf.Max(0.5f, DistanciaLibre(ojos, delante, distanciaExpositor + 0.3f) - 0.3f);
+        Vector3 destino = ojos + delante * Mathf.Min(distanciaExpositor, distancia) - Vector3.up * 0.04f;
 
         expositor = new GameObject("Pez capturado: " + pez.especie);
         expositor.transform.SetParent(raizEfectos, true);
@@ -455,7 +488,8 @@ public sealed class PescaPicada : MonoBehaviour
             yield return null;
         }
 
-        // Se encoge y desaparece.
+        // Se encoge y desaparece. Aviso para quien quiera seguir el pez (por ejemplo, el cubo de capturas).
+        if (expositor) ExpositorCerrado?.Invoke(pez, expositor.transform.position);
         for (float t = 0f; t < 1f; t += Time.deltaTime / 0.25f)
         {
             if (!expositor) { QuitarExpositor(); yield break; }
@@ -532,6 +566,24 @@ public sealed class PescaPicada : MonoBehaviour
         }
         foreach (var c in modelo.GetComponentsInChildren<Collider>()) c.enabled = false;
         return modelo;
+    }
+
+    readonly RaycastHit[] impactosExpositor = new RaycastHit[16];
+
+    // Distancia hasta el primer obstáculo delante de los ojos, sin contar al jugador ni la caña.
+    float DistanciaLibre(Vector3 desde, Vector3 direccion, float maximo)
+    {
+        var origen = cabeza ? cabeza.GetComponentInParent<Unity.XR.CoreUtils.XROrigin>() : null;
+        Transform jugador = origen ? origen.transform : null;
+        float libre = maximo;
+        int n = Physics.RaycastNonAlloc(desde, direccion, impactosExpositor, maximo, ~0, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < n; i++)
+        {
+            var t = impactosExpositor[i].collider.transform;
+            if (t.IsChildOf(transform) || (jugador && t.IsChildOf(jugador)) || (cana.Boya && t.IsChildOf(cana.Boya))) continue;
+            libre = Mathf.Min(libre, impactosExpositor[i].distance);
+        }
+        return libre;
     }
 
     // Medida mayor del pez (su largo), para que el halo lo rodee entero mientras gira.
