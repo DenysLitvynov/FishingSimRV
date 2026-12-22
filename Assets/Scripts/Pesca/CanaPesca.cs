@@ -38,8 +38,11 @@ public sealed class CanaPesca : MonoBehaviour
     [Header("Lanzamiento")]
     [Tooltip("Velocidad mínima de la punta (m/s) para que el gesto cuente como lanzamiento.")]
     [SerializeField] float velocidadMinimaLanzar = 1.5f;
-    [SerializeField] float distanciaMinima = 4f;
-    [SerializeField] float distanciaMaxima = 16f;
+    [SerializeField] float distanciaMinima = 5f;
+    [SerializeField] float distanciaMaxima = 22f;
+    [Tooltip("Inclinación de la caña (grados sobre la horizontal) para la distancia mínima y la máxima. " +
+             "Punta baja: cerca; punta alta: lejos.")]
+    [SerializeField] Vector2 inclinacionDistancia = new Vector2(-20f, 40f);
     [Tooltip("Metros de lanzamiento por cada m/s de la punta.")]
     [SerializeField] float metrosPorVelocidad = 1.8f;
 
@@ -91,6 +94,15 @@ public sealed class CanaPesca : MonoBehaviour
     /// <summary>0 = flotando, 1 = hundida. La tarea 4 lo sube cuando pica el pez.</summary>
     public float Hundimiento { get; set; }
 
+    /// <summary>
+    /// true mientras un pez grande pelea (tarea 4): el gesto de recoger avisa con Recogida pero la boya
+    /// no vuelve; se queda en el agua para el siguiente tirón.
+    /// </summary>
+    public bool Enganchado { get; set; }
+
+    /// <summary>Punto del agua donde flota la boya.</summary>
+    public Vector3 PuntoAgua => puntoAgua;
+
     const string NombreEscena = "Juego";
     const string NombreCana = "Cana_Carrete";
     const float VentanaGesto = 0.8f;
@@ -121,6 +133,7 @@ public sealed class CanaPesca : MonoBehaviour
     Coroutine rutinaCana;
     Coroutine rutinaBoya;
     float tiempoAgua;
+    float bloqueoRecogida;    // durante la pelea, un tirón no cuenta hasta pasado este momento
     XRBaseInputInteractor.InputTriggerType modoGripAnterior;
     Vector3 puntoAgua;        // donde flota la boya (sin el balanceo)
 
@@ -496,7 +509,8 @@ public sealed class CanaPesca : MonoBehaviour
         // aunque el jugador tarde en soltar el gatillo.
         if (lanzamientoArmado && gatillo && EstadoActual == Estado.EnMano && GolpeTerminado())
             IntentarLanzar();
-        if (recogidaArmada && gatillo && EstadoActual == Estado.EnAgua && Time.time - tiempoAgua > 0.25f && GestoRecoger())
+        if (recogidaArmada && gatillo && EstadoActual == Estado.EnAgua && Time.time - tiempoAgua > 0.25f
+            && Time.time >= bloqueoRecogida && GestoRecoger())
             Recoger();
     }
 
@@ -568,11 +582,12 @@ public sealed class CanaPesca : MonoBehaviour
         if (ejeH.sqrMagnitude < 0.02f) return false; // caña casi vertical: no hay dirección clara
         ejeH.Normalize();
 
-        float altura = punta.position.y - nivelAgua;
-        float distancia = distanciaMaxima;
-        if (eje.y < -0.01f && altura > 0f)
-            distancia = altura / -eje.y * Mathf.Sqrt(1f - eje.y * eje.y);
-        distancia = Mathf.Clamp(distancia, distanciaMinima, distanciaMaxima);
+        // La inclinación de la caña decide la distancia: con la punta baja cae cerca y al subirla se aleja.
+        // (Antes se usaba el punto donde la caña corta el agua, pero con la caña en alto, que es como se
+        // lleva, siempre salía la distancia máxima.)
+        float inclinacion = Mathf.Asin(Mathf.Clamp(eje.y, -1f, 1f)) * Mathf.Rad2Deg;
+        float k = Mathf.InverseLerp(inclinacionDistancia.x, inclinacionDistancia.y, inclinacion);
+        float distancia = Mathf.Lerp(distanciaMinima, distanciaMaxima, k);
 
         Vector3 origenAgua = new Vector3(punta.position.x, nivelAgua, punta.position.z);
         punto = origenAgua + ejeH * distancia;
@@ -766,6 +781,14 @@ public sealed class CanaPesca : MonoBehaviour
         Debug.Log("CanaPesca: gesto de recoger reconocido.");
         Vibrar(0.6f, 0.12f);
         Recogida?.Invoke();
+        if (Enganchado && EstadoActual == Estado.EnAgua)
+        {
+            // Pez grande peleando: cada tirón cuenta por separado y la boya sigue en el agua.
+            muestras.Clear();
+            recogidaArmada = gatillo;
+            bloqueoRecogida = Time.time + 0.4f;
+            return;
+        }
         if (rutinaBoya != null) StopCoroutine(rutinaBoya);
         rutinaBoya = StartCoroutine(TraerBoya());
     }
@@ -773,6 +796,7 @@ public sealed class CanaPesca : MonoBehaviour
     IEnumerator TraerBoya()
     {
         EstadoActual = Estado.Recogiendo;
+        Enganchado = false;
         Sonar(audioCana, "trailer_reel_splash", 0.7f);
         Vector3 inicio = boya.position;
         for (float t = 0f; t < 1f; t += Time.deltaTime / duracionRecogida)
@@ -869,6 +893,24 @@ public sealed class CanaPesca : MonoBehaviour
         if (EstadoActual != Estado.EnAgua) return false;
         Recoger();
         return true;
+    }
+
+    /// <summary>Mueve la boya en el agua (el pez la arrastra). No sale del agua: si hay barco o tierra se queda.</summary>
+    public void MoverBoya(Vector3 punto)
+    {
+        if (EstadoActual != Estado.EnAgua) return;
+        punto.y = nivelAgua;
+        if (HayAgua(punto)) puntoAgua = punto;
+    }
+
+    /// <summary>Fin de la pelea: trae la boya sin avisar de nada (el resultado ya lo ha decidido la tarea 4).</summary>
+    public void TraerBoyaSinAviso()
+    {
+        Enganchado = false;
+        if (EstadoActual != Estado.EnAgua) return;
+        recogidaArmada = false;
+        if (rutinaBoya != null) StopCoroutine(rutinaBoya);
+        rutinaBoya = StartCoroutine(TraerBoya());
     }
 
     /// <summary>true si en ese punto hay agua (sin barco ni tierra encima).</summary>

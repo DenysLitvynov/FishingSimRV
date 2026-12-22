@@ -14,6 +14,11 @@ using UnityEngine;
 //      Desaparece a los 3 s o al pulsar el gatillo. Vibración fuerte y anillos del color.
 //    - Recoger antes de la picada: «¡Demasiado pronto!», el pez se espanta.
 //    - Se agota la ventana: «Se ha escapado».
+// 4. Los peces grandes (black bass, lucio y siluro) no salen al primer tirón: hay que pelearlos.
+//    El pez da carreras (la boya se aleja, el sedal se tensa, vibración fuerte, «¡AGUANTA!») y
+//    descansa (verde, «¡TIRA!»). Cada tirón en el descanso lo acerca; tirar durante una carrera
+//    tensa el sedal y a la segunda se rompe; dejar pasar dos descansos sin tirar lo suelta.
+//    Cuanto más raro, más tirones hacen falta, más largas y rápidas son las carreras y más corto el descanso.
 // Se monta sola junto a CanaPesca. No suma puntos ni lleva el tiempo: eso es de la tarea 5,
 // que recibe los eventos PezCapturado / PezEscapado y puede decidir la rareza de cada marca.
 // Los avisos de picada, captura y escape de la interfaz (ShowBite, ShowCapture, ShowEscaped)
@@ -52,7 +57,7 @@ public sealed class PescaPicada : MonoBehaviour
     // Tabla 5: probabilidad de cada rareza por nivel (gris / verde / azul / violeta / dorado).
     static readonly float[][] ProbabilidadPorNivel =
     {
-        new[] { 60f, 35f,  5f,  0f,  0f },
+        new[] { 55f, 35f, 10f,  0f,  0f },
         new[] { 35f, 35f, 20f, 10f,  0f },
         new[] { 20f, 25f, 25f, 20f, 10f },
     };
@@ -102,7 +107,24 @@ public sealed class PescaPicada : MonoBehaviour
         SoloEnMarcas = false;
     }
 
-    public enum Fase { SinPez, Esperando, Picando }
+    public enum Fase { SinPez, Esperando, Picando, Peleando }
+
+    /// <summary>true si hay un pez picando o peleando (la tarea 5 deja terminarlo aunque se acabe el tiempo).</summary>
+    public bool PezEnJuego => FaseActual == Fase.Picando || FaseActual == Fase.Peleando;
+
+    /// <summary>Durante la pelea: tirones hechos y tirones que hacen falta (para quien quiera mostrarlo).</summary>
+    public int TironesHechos { get; private set; }
+    public int TironesNecesarios { get; private set; }
+    /// <summary>Durante la pelea: true mientras el pez da una carrera (no hay que tirar), false si descansa.</summary>
+    public bool PezTirando => FaseActual == Fase.Peleando && pezTirando;
+
+    // Pelea por rareza (común ... legendario). 0 tirones = sale a la primera.
+    static readonly int[] TironesPorRareza = { 0, 0, 3, 4, 6 };
+    static readonly float[] DescansoPorRareza = { 0f, 0f, 1.7f, 1.4f, 1.15f };     // s para tirar
+    static readonly Vector2[] CarreraPorRareza = { default, default, new Vector2(0.8f, 1.4f), new Vector2(1.0f, 1.8f), new Vector2(1.3f, 2.3f) };
+    static readonly float[] VelocidadCarrera = { 0f, 0f, 1.1f, 1.5f, 2.1f };      // m/s que arrastra la boya
+    // Medida del pez delante de la cara: el siluro gigante tiene que verse enorme.
+    static readonly float[] TamanoPorRareza = { 0.32f, 0.42f, 0.58f, 0.85f, 1.55f };
     public Fase FaseActual { get; private set; } = Fase.SinPez;
     public Pez PezActual { get; private set; }
 
@@ -132,6 +154,13 @@ public sealed class PescaPicada : MonoBehaviour
     Transform marcaActual;
     float tiempoPicada;
 
+    // Pelea con los peces grandes.
+    Coroutine rutinaPelea;
+    bool tironPendiente;
+    bool pezTirando;           // true durante una carrera del pez
+    float finTramo, duracionTramo;
+    TextMeshPro avisoPelea;
+
     // Aviso de picada sobre la boya.
     TextMeshPro exclamacion;
     LineRenderer anilloTiempo;
@@ -139,6 +168,7 @@ public sealed class PescaPicada : MonoBehaviour
     Material materialOndas;
     static readonly Color ColorAviso = new Color(1f, 0.85f, 0.25f);
     static readonly Color ColorUrgente = new Color(1f, 0.38f, 0.28f);
+    static readonly Color ColorTira = new Color(0.5f, 1f, 0.55f);
 
     // Expositor del pez capturado.
     GameObject expositor;
@@ -167,6 +197,9 @@ public sealed class PescaPicada : MonoBehaviour
         exclamacion = CrearTexto("Aviso picada", "!", new Color(1f, 0.85f, 0.25f), 4.2f);
         exclamacion.fontStyle = FontStyles.Bold;
         exclamacion.gameObject.SetActive(false);
+        avisoPelea = CrearTexto("Aviso pelea", "", Color.white, 1.4f);
+        avisoPelea.fontStyle = FontStyles.Bold;
+        avisoPelea.gameObject.SetActive(false);
 
         materialAnillo = CrearMaterial(ColorAviso);
         anilloTiempo = CrearAnillo("Anillo tiempo picada", materialAnillo);
@@ -304,8 +337,12 @@ public sealed class PescaPicada : MonoBehaviour
                 Escapar(true, boya);
                 break;
             case Fase.Picando:
-                if (Time.time - tiempoPicada <= PezActual.ventana + margenVentana) Capturar(boya);
-                else Escapar(false, boya);
+                if (Time.time - tiempoPicada > PezActual.ventana + margenVentana) Escapar(false, boya);
+                else if (TironesPorRareza[PezActual.rareza] > 0) EmpezarPelea(boya);
+                else Capturar(boya);
+                break;
+            case Fase.Peleando:
+                tironPendiente = true;
                 break;
             default:
                 Cancelar();
@@ -327,17 +364,22 @@ public sealed class PescaPicada : MonoBehaviour
         PezCapturado?.Invoke(pez, marca);
     }
 
-    void Escapar(bool demasiadoPronto, Vector3 boya)
+    void Escapar(bool demasiadoPronto, Vector3 boya, string textoPelea = null)
     {
         var pez = PezActual;
         var marca = marcaActual;
         Cancelar();
-        string texto = demasiadoPronto ? "¡Demasiado pronto!" : "Se ha escapado";
+        string texto = textoPelea ?? (demasiadoPronto ? "¡Demasiado pronto!" : "Se ha escapado");
         Debug.Log("PescaPicada: " + texto + (pez != null ? " (" + pez.especie + ")" : ""));
         cana.Vibrar(0.2f, 0.1f);
         Sonar(boya, "movement_water_swish", 0.9f);
         MostrarMensaje(texto, new Color(1f, 0.66f, 0.57f), boya);
-        if (ui) { ui.ShowEscaped(demasiadoPronto ? "Has recogido antes de la picada." : "Has tardado demasiado en recoger."); OcultarAvisoUI(2.5f); }
+        if (ui)
+        {
+            ui.ShowEscaped(textoPelea != null ? "El pez se ha soltado durante la pelea."
+                : demasiadoPronto ? "Has recogido antes de la picada." : "Has tardado demasiado en recoger.");
+            OcultarAvisoUI(2.5f);
+        }
         if (pez != null) PezEscapado?.Invoke(pez, demasiadoPronto, marca);
     }
 
@@ -346,6 +388,12 @@ public sealed class PescaPicada : MonoBehaviour
     {
         if (rutinaEspera != null) { StopCoroutine(rutinaEspera); rutinaEspera = null; }
         if (rutinaVibracion != null) { StopCoroutine(rutinaVibracion); rutinaVibracion = null; }
+        if (rutinaPelea != null) { StopCoroutine(rutinaPelea); rutinaPelea = null; }
+        if (cana && FaseActual == Fase.Peleando) cana.TraerBoyaSinAviso();
+        if (cana) cana.Enganchado = false;
+        if (avisoPelea) avisoPelea.gameObject.SetActive(false);
+        tironPendiente = false;
+        TironesHechos = TironesNecesarios = 0;
         FaseActual = Fase.SinPez;
         PezActual = null;
         marcaActual = null;
@@ -370,6 +418,7 @@ public sealed class PescaPicada : MonoBehaviour
 
     void LateUpdate()
     {
+        if (FaseActual == Fase.Peleando && cabeza) { DibujarPelea(); return; }
         if (FaseActual != Fase.Picando || !cabeza) return;
         Vector3 boya = cana.Boya.position;
         float distancia = Vector3.Distance(cabeza.transform.position, boya);
@@ -391,6 +440,150 @@ public sealed class PescaPicada : MonoBehaviour
         anilloTiempo.widthMultiplier = 0.035f * escala;
         Colocar(anilloTiempo, new Vector3(boya.x, cana.NivelAgua + 0.03f, boya.z), Mathf.Lerp(0.08f, 0.55f, restante) * escala);
     }
+
+    // ------------------------------------------------------------------ pelea con los peces grandes
+
+    void EmpezarPelea(Vector3 boya)
+    {
+        FaseActual = Fase.Peleando;
+        cana.Enganchado = true;   // así la caña no trae la boya con este primer tirón
+        if (rutinaVibracion != null) { StopCoroutine(rutinaVibracion); rutinaVibracion = null; }
+        exclamacion.gameObject.SetActive(false);
+        TironesNecesarios = TironesPorRareza[PezActual.rareza];
+        TironesHechos = 0;
+        tironPendiente = false;
+        cana.Vibrar(0.9f, 0.25f);
+        Sonar(boya, "minigame_ding_splash", 0.7f);
+        MostrarMensaje(PezActual.rareza >= 4 ? "¡Es enorme!" : "¡Es grande!", PezActual.color, boya);
+        Debug.Log($"PescaPicada: {PezActual.especie} enganchado, pelea de {TironesNecesarios} tirones.");
+        rutinaPelea = StartCoroutine(Pelea());
+    }
+
+    IEnumerator Pelea()
+    {
+        int r = PezActual.rareza;
+        int tensiones = 0, fallos = 0;
+        yield return new WaitForSeconds(0.5f);
+        while (TironesHechos < TironesNecesarios)
+        {
+            // Carrera: el pez tira y se aleja. Tirar ahora tensa el sedal.
+            pezTirando = true;
+            duracionTramo = UnityEngine.Random.Range(CarreraPorRareza[r].x, CarreraPorRareza[r].y);
+            float lado = UnityEngine.Random.value < 0.5f ? -1f : 1f;
+            tironPendiente = false;
+            float vibrar = 0f;
+            for (float t = 0f; t < duracionTramo; t += Time.deltaTime)
+            {
+                if (!CanaPesca.PermitirPesca) { t -= Time.deltaTime; yield return null; continue; } // pausa
+                finTramo = Time.time + (duracionTramo - t);
+                ArrastrarBoya(VelocidadCarrera[r], lado, t);
+                cana.Hundimiento = 0.75f + 0.25f * Mathf.Abs(Mathf.Sin(t * 11f));
+                if ((vibrar -= Time.deltaTime) <= 0f) { cana.Vibrar(0.75f, 0.09f); vibrar = 0.16f; }
+                if (tironPendiente)
+                {
+                    tironPendiente = false;
+                    tensiones++;
+                    cana.Vibrar(1f, 0.2f);
+                    if (tensiones >= 2) { Escapar(false, cana.Boya.position, "¡Se ha roto el sedal!"); yield break; }
+                    MostrarMensaje("¡Cuidado, el sedal!\n<size=70%>Espera a que se canse</size>", ColorUrgente, cana.Boya.position);
+                }
+                yield return null;
+            }
+
+            // Descanso: el pez se cansa un momento. Hay que tirar ahora.
+            pezTirando = false;
+            duracionTramo = DescansoPorRareza[r];
+            tironPendiente = false;
+            cana.Vibrar(0.35f, 0.06f);
+            bool tiro = false;
+            for (float t = 0f; t < duracionTramo; t += Time.deltaTime)
+            {
+                if (!CanaPesca.PermitirPesca) { t -= Time.deltaTime; yield return null; continue; }
+                finTramo = Time.time + (duracionTramo - t);
+                cana.Hundimiento = 0.3f + 0.1f * Mathf.Sin(t * 6f);
+                if (tironPendiente) { tiro = true; break; }
+                yield return null;
+            }
+            tironPendiente = false;
+            if (tiro)
+            {
+                TironesHechos++;
+                fallos = 0;
+                AcercarBoya();
+                cana.Vibrar(0.8f, 0.12f);
+                Sonar(cana.Boya.position, "movement_water_swish", 0.8f);
+                StartCoroutine(Onda(cana.Boya.position, 1.1f, 0.6f, materialOndas));
+            }
+            else if (++fallos >= 2)
+            {
+                Escapar(false, cana.Boya.position, "Se ha soltado");
+                yield break;
+            }
+        }
+        // Sacado: la boya vuelve y el pez salta delante de la cara.
+        rutinaPelea = null;
+        Vector3 donde = cana.Boya.position;
+        FaseActual = Fase.Picando;   // para que Cancelar (dentro de Capturar) no vuelva a traer la boya
+        cana.TraerBoyaSinAviso();
+        Capturar(donde);
+    }
+
+    // El pez arrastra la boya alejándose del jugador y hacia un lado.
+    void ArrastrarBoya(float velocidad, float lado, float t)
+    {
+        Vector3 ojos = cabeza ? cabeza.transform.position : transform.position;
+        Vector3 p = cana.PuntoAgua;
+        Vector3 fuera = p - ojos; fuera.y = 0f;
+        if (fuera.sqrMagnitude < 0.01f) return;
+        fuera.Normalize();
+        Vector3 lateral = Vector3.Cross(Vector3.up, fuera) * lado;
+        // No se aleja más allá del alcance de la caña: ahí solo se mueve de lado.
+        float lejos = Mathf.InverseLerp(cana.DistanciaMaxima - 2f, cana.DistanciaMaxima + 2f,
+                                        Vector3.Distance(new Vector3(ojos.x, p.y, ojos.z), p));
+        Vector3 dir = (fuera * (1f - lejos) * 0.8f + lateral * (0.6f + 0.4f * Mathf.Sin(t * 2f))).normalized;
+        cana.MoverBoya(p + dir * velocidad * Time.deltaTime);
+    }
+
+    // Cada tirón bueno trae el pez hacia el barco.
+    void AcercarBoya()
+    {
+        Vector3 ojos = cabeza ? cabeza.transform.position : transform.position;
+        Vector3 p = cana.PuntoAgua;
+        Vector3 hacia = new Vector3(ojos.x, p.y, ojos.z) - p;
+        float d = hacia.magnitude;
+        int quedan = Mathf.Max(1, TironesNecesarios - TironesHechos + 1);
+        float paso = Mathf.Max(0f, d - 4f) / quedan;
+        if (paso <= 0f || d < 0.01f) return;
+        Vector3 destino = p + hacia / d * paso;
+        // Si el barco está en medio, se acerca solo hasta donde haya agua.
+        for (int i = 0; i < 6 && !cana.EsAgua(destino); i++) destino = Vector3.Lerp(p, destino, 0.6f);
+        cana.MoverBoya(destino);
+    }
+
+    void DibujarPelea()
+    {
+        Vector3 boya = cana.Boya.position;
+        float distancia = Vector3.Distance(cabeza.transform.position, boya);
+        float escala = Mathf.Max(1f, distancia * 0.35f);
+        float restante = duracionTramo > 0f ? Mathf.Clamp01((finTramo - Time.time) / duracionTramo) : 0f;
+        Color c = pezTirando ? ColorUrgente : ColorTira;
+        avisoPelea.gameObject.SetActive(true);
+        avisoPelea.text = (pezTirando ? "¡AGUANTA!" : "¡TIRA!") + $"\n<size=55%>{TironesHechos} / {TironesNecesarios}</size>";
+        avisoPelea.color = c;
+        avisoPelea.transform.position = new Vector3(boya.x, cana.NivelAgua, boya.z) + Vector3.up * (0.55f * escala);
+        avisoPelea.transform.localScale = Vector3.one * escala * (pezTirando ? 1f + 0.06f * Mathf.Sin(Time.time * 20f) : 1f);
+        MirarAlJugador(avisoPelea.transform);
+        // Anillo: en la carrera tiembla en rojo; en el descanso es verde y se cierra con el tiempo para tirar.
+        anilloTiempo.enabled = true;
+        if (materialAnillo.HasProperty("_BaseColor")) materialAnillo.SetColor("_BaseColor", c);
+        materialAnillo.color = c;
+        anilloTiempo.widthMultiplier = 0.04f * escala;
+        float radio = pezTirando ? 0.6f + 0.05f * Mathf.Sin(Time.time * 25f) : Mathf.Lerp(0.1f, 0.6f, restante);
+        Colocar(anilloTiempo, new Vector3(boya.x, cana.NivelAgua + 0.03f, boya.z), radio * escala);
+    }
+
+    float TamanoPez(Pez pez) =>
+        TamanoPorRareza[Mathf.Clamp(pez.rareza, 0, TamanoPorRareza.Length - 1)] * tamanoExpositor / 0.55f;
 
     // ------------------------------------------------------------------ pez delante de la cara
 
@@ -417,8 +610,11 @@ public sealed class PescaPicada : MonoBehaviour
         if (delante.sqrMagnitude < 0.01f) delante = Vector3.forward;
         delante.Normalize();
         // Si delante hay una pared (cabina, mástil...) el pez se acerca para no quedar metido dentro.
-        float distancia = Mathf.Max(0.5f, DistanciaLibre(ojos, delante, distanciaExpositor + 0.3f) - 0.3f);
-        Vector3 destino = ojos + delante * Mathf.Min(distanciaExpositor, distancia) - Vector3.up * 0.04f;
+        // Los peces grandes se ponen algo más lejos y más bajos para que quepan enteros a la vista.
+        float grande = Mathf.Max(0f, TamanoPez(pez) - 0.55f);
+        float deseada = distanciaExpositor + grande * 0.75f;
+        float distancia = Mathf.Max(0.5f, DistanciaLibre(ojos, delante, deseada + 0.3f) - 0.3f);
+        Vector3 destino = ojos + delante * Mathf.Min(deseada, distancia) - Vector3.up * (0.04f + grande * 0.15f);
 
         expositor = new GameObject("Pez capturado: " + pez.especie);
         expositor.transform.SetParent(raizEfectos, true);
@@ -550,7 +746,7 @@ public sealed class PescaPicada : MonoBehaviour
             if (ex)
             {
                 ex.gradosPorSegundo = 50f;
-                ex.tamanoMaximo = tamanoExpositor;
+                ex.tamanoMaximo = TamanoPez(pez);
                 ex.AplicarTamano();
             }
         }
