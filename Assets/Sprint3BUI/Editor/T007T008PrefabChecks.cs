@@ -14,6 +14,19 @@ namespace FishingRV.UI.Editor
         public static void ValidatePrefabs()
         {
             int errors = 0;
+            var wood = Resources.LoadAll<Sprite>("SereneLakeUI/panel_madera");
+            if (wood.Length != 1 || Mathf.Abs(wood[0].rect.width - 800f) > 0.1f
+                || Mathf.Abs(wood[0].rect.height - 430f) > 0.1f)
+                Report("El sprite común de madera no se ha importado con su región de tablas.", ref errors);
+            var settings = AssetDatabase.LoadAssetAtPath<UnityEngine.Object>(
+                "Assets/XRI/Settings/Resources/XRDeviceSimulatorSettings.asset");
+            if (settings)
+            {
+                var serialized = new SerializedObject(settings);
+                // La activación es una elección manual: no se exige para validar la UI.
+                if (!serialized.FindProperty("m_AutomaticallyInstantiateInEditorOnly").boolValue)
+                    Report("El simulador debe estar limitado al editor.", ref errors);
+            }
             foreach (string name in new[] { "UI_Juego_WorldSpace", "Pizarra_Tutorial_3D" })
             {
                 string path = "Assets/Sprint3BUI/Prefabs/" + name + ".prefab";
@@ -31,7 +44,7 @@ namespace FishingRV.UI.Editor
                             Report(canvas.name + ": falta World Space.", ref errors);
                         if (!canvas.GetComponent<TrackedDeviceGraphicRaycaster>())
                             Report(canvas.name + ": falta TrackedDeviceGraphicRaycaster.", ref errors);
-                        float expectedScale = canvas.name == "Canvas_AccesoMando" ? 0.0006f : 0.0015f;
+                        float expectedScale = 0.0015f;
                         if (Mathf.Abs(canvas.transform.localScale.x - expectedScale) > 0.00001f)
                             Report(canvas.name + ": escala del Canvas inesperada.", ref errors);
                     }

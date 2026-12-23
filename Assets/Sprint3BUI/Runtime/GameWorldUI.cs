@@ -55,6 +55,7 @@ namespace FishingRV.UI
         public event Action NoticeHidden;
         public event Action<bool> LevelEndVisibilityChanged;
         public bool IsResultVisible => levelEndRoot && levelEndRoot.activeSelf;
+        string latestScore = "--", latestLevel = "--", latestTime = "--:--", latestObjective = "Meta --";
 
         void OnEnable()
         {
@@ -73,24 +74,37 @@ namespace FishingRV.UI
 
         public void SetScore(int score)
         {
-            SetCopies(scoreText, pauseScoreCopies, score.ToString(CultureInfo.InvariantCulture));
+            latestScore = score.ToString(CultureInfo.InvariantCulture);
+            SetCopies(scoreText, pauseScoreCopies, latestScore);
         }
 
         public void SetLevel(int level)
         {
-            SetCopies(levelText, pauseLevelCopies, level.ToString(CultureInfo.InvariantCulture));
+            latestLevel = level.ToString(CultureInfo.InvariantCulture);
+            SetCopies(levelText, pauseLevelCopies, latestLevel);
         }
 
         /// <param name="formattedTime">Ejemplo: "02:15". La Tarea 5 lleva el reloj.</param>
         public void SetTimeText(string formattedTime)
         {
-            SetCopies(timeText, pauseTimeCopies, formattedTime ?? string.Empty);
+            latestTime = formattedTime ?? string.Empty;
+            SetCopies(timeText, pauseTimeCopies, latestTime);
         }
 
         /// <summary>Meta ya calculada y elegida por T005. Solo convierte el dato en texto.</summary>
         public void SetObjective(int objective)
         {
-            SetCopies(objectiveText, pauseObjectiveCopies, "Meta " + objective.ToString(CultureInfo.InvariantCulture));
+            latestObjective = "Meta " + objective.ToString(CultureInfo.InvariantCulture);
+            SetCopies(objectiveText, pauseObjectiveCopies, latestObjective);
+        }
+
+        /// <summary>Reaplica el último estado recibido después de activar un Canvas oculto.</summary>
+        public void RefreshMarkerViews()
+        {
+            SetCopies(scoreText, pauseScoreCopies, latestScore);
+            SetCopies(levelText, pauseLevelCopies, latestLevel);
+            SetCopies(timeText, pauseTimeCopies, latestTime);
+            SetCopies(objectiveText, pauseObjectiveCopies, latestObjective);
         }
 
         static void SetCopies(TMP_Text primary, TMP_Text[] copies, string value)
@@ -147,7 +161,7 @@ namespace FishingRV.UI
         {
             HideNotice();
             if (levelEndTitle) levelEndTitle.text = title ?? string.Empty;
-            if (levelEndBody) levelEndBody.text = details ?? string.Empty;
+            if (levelEndBody) levelEndBody.text = WorldUIStyle.ReadableOnWood(details);
             if (nextLevelButton) nextLevelButton.gameObject.SetActive(canAdvance);
             if (retryButton) retryButton.gameObject.SetActive(canRetry);
             LayoutResultActions();
@@ -163,6 +177,7 @@ namespace FishingRV.UI
 
         public void ResetView()
         {
+            latestScore = latestLevel = "--"; latestTime = "--:--"; latestObjective = "Meta --";
             SetCopies(scoreText, pauseScoreCopies, "--");
             SetCopies(levelText, pauseLevelCopies, "--");
             SetCopies(timeText, pauseTimeCopies, "--:--");

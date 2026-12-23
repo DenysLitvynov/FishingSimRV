@@ -257,7 +257,9 @@ public sealed class MenuRVController : MonoBehaviour
         if (loadingGame || videoMode || instructionsOpen) return;
         MenuRVAudio.InstructionsSelected();
         instructionsOpen = true;
-        SetMenuVisible(true);
+        // El menú y la guía comparten la misma superficie de la pizarra.
+        // Se oculta el CanvasGroup, manteniendo activo este controlador.
+        SetMenuVisible(false);
         if (worldTutorial)
         {
             worldTutorial.ShowFirstPage();
@@ -578,21 +580,21 @@ public sealed class MenuRVController : MonoBehaviour
         controls.renderMode = RenderMode.WorldSpace;
         controls.worldCamera = headCamera;
         controls.sortingOrder = 10;
-        root.GetComponent<RectTransform>().sizeDelta = new Vector2(800f, 192f);
+        root.GetComponent<RectTransform>().sizeDelta = new Vector2(800f, 240f);
         root.transform.localScale = Vector3.one * 0.0015f;
         root.GetComponent<TrackedDeviceGraphicRaycaster>().ignoreReversedGraphics = true;
         root.GetComponent<CanvasScaler>().dynamicPixelsPerUnit = 10f;
         var background = root.AddComponent<Image>();
         WorldUIStyle.ApplyPanel(background);
         background.raycastTarget = false;
-        progressText = MakeText(root.transform, "Estado", "", new Vector2(0f, 61f),
+        progressText = MakeText(root.transform, "Estado", "", new Vector2(0f, 78f),
             new Vector2(760f, 42f), 32f);
         pauseButton = MakeButton(root.transform, "Pausar", -255f, TogglePause, out pauseLabel);
         TMP_Text unused;
         restartButton = MakeButton(root.transform, "Reiniciar", 0f, RestartVideo, out unused);
         MakeButton(root.transform, "Volver", 255f, ReturnToMenu, out unused);
-        MakeText(root.transform, "Ayuda", "Mira a tu alrededor · Selecciona con rayo y gatillo",
-            new Vector2(0f, -69f), new Vector2(760f, 44f), 30f);
+        MakeText(root.transform, "Ayuda", "Mira alrededor · Elige con rayo y gatillo",
+            new Vector2(0f, -87f), new Vector2(760f, 44f), 30f);
         root.SetActive(false);
     }
 

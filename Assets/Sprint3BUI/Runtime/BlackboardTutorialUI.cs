@@ -32,12 +32,19 @@ namespace FishingRV.UI
         [SerializeField] Button nextButton;
         [SerializeField] Button closeButton;
         [SerializeField] Button playButton;
-        [Tooltip("Hijo con madera y Canvas. Nunca el objeto de este controlador.")]
+        [Tooltip("Canvas de las páginas. Nunca la raíz del controlador ni Menu_RV.")]
         [SerializeField] GameObject boardVisualRoot;
         [SerializeField] GameObject closedVisualRoot;
+        [Tooltip("En la pizarra central, la vista cerrada es el menú ilustrado gestionado por MenuRVController.")]
+        [SerializeField] bool showClosedVisual = true;
         [SerializeField] GameObject supportRoot;
         [SerializeField] Button openButton;
         [SerializeField] UnityEvent openRequested = new UnityEvent();
+
+        [Header("Fondo ilustrado de instrucciones; no cambia el modelo de la pizarra")]
+        [SerializeField] Sprite backgroundArtwork;
+        [SerializeField] Image readabilityOverlay;
+        [SerializeField] Color readabilityTint = new Color(0.012f, 0.035f, 0.055f, 0.8f);
 
         [Header("Navegación de la caseta; no se cargan escenas desde esta vista")]
         [SerializeField] UnityEvent closeRequested = new UnityEvent();
@@ -47,7 +54,7 @@ namespace FishingRV.UI
         [SerializeField] TutorialPage[] pages =
         {
             new TutorialPage("Controles con mandos",
-                "<b>Coger / soltar</b> · Pulsa el grip junto a la caña.\n<b>Apuntar</b> · El aro azul señala el destino.\n<b>Lanzar</b> · Gatillo y golpe hacia el aro amarillo.\n\n<b>Recoger</b> · Gatillo y caña hacia atrás.\n<b>Moverte</b> · Teletransporte con el mando.\n<b>Pausa</b> · Botón Menú o acceso Pausa del mando."),
+                "<b>Coger / soltar</b> · Pulsa el grip junto al mango.\n<b>Apuntar</b> · Sitúa el aro azul sobre una marca.\n<b>Lanzar</b> · Mantén gatillo, lanza y suéltalo.\n\n<b>Recoger</b> · En la picada, gatillo y tirón atrás.\n<b>Moverte</b> · Teletransporte con el mando.\n<b>Pausa</b> · Pulsa el botón de menú del mando."),
             new TutorialPage("Tu objetivo",
                 "<b>Alcanza la meta de puntos antes de que acabe el tiempo.</b>\n\n<b>1.</b> Lanza hacia una marca de pesca.\n<b>2.</b> Espera la boya hundida, sonido y vibración.\n<b>3.</b> Recoge a tiempo para capturar el pez.\n\nAl terminar verás si puedes avanzar o repetir."),
             new TutorialPage("Reconoce las rarezas",
@@ -70,7 +77,7 @@ namespace FishingRV.UI
         void OnEnable()
         {
             WorldUIStyle.ApplyView(boardVisualRoot ? boardVisualRoot : gameObject);
-            ApplyChalkStyle();
+            ApplyBoardStyle();
             if (openButton) openButton.onClick.AddListener(RequestOpen);
             if (previousButton) previousButton.onClick.AddListener(PreviousPage);
             if (nextButton) nextButton.onClick.AddListener(NextPage);
@@ -118,7 +125,7 @@ namespace FishingRV.UI
             }
             if (boardVisualRoot && boardVisualRoot != gameObject)
                 boardVisualRoot.SetActive(visible);
-            if (closedVisualRoot) closedVisualRoot.SetActive(!visible);
+            if (closedVisualRoot) closedVisualRoot.SetActive(showClosedVisual && !visible);
         }
 
         void RequestClose() { Hide(); closeRequested.Invoke(); }
@@ -135,15 +142,31 @@ namespace FishingRV.UI
             if (nextButton) nextButton.interactable = PageCount > 0 && currentPage < PageCount - 1;
         }
 
-        void ApplyChalkStyle()
+        void ApplyBoardStyle()
         {
             if (contentGroup)
             {
                 var background = contentGroup.GetComponent<Image>();
-                if (background) { background.sprite = null; background.color = new Color32(17, 43, 34, 255); }
+                if (background && backgroundArtwork)
+                {
+                    background.sprite = backgroundArtwork;
+                    background.overrideSprite = null;
+                    background.type = Image.Type.Simple;
+                    background.preserveAspect = false;
+                    background.pixelsPerUnitMultiplier = 1f;
+                    background.color = Color.white;
+                }
+                else if (background) WorldUIStyle.ApplyPanel(background);
+                if (readabilityOverlay)
+                {
+                    readabilityOverlay.gameObject.SetActive(backgroundArtwork != null);
+                    readabilityOverlay.color = readabilityTint;
+                    readabilityOverlay.raycastTarget = false;
+                }
                 foreach (var label in contentGroup.GetComponentsInChildren<TMP_Text>(true))
-                    if (!label.GetComponentInParent<Button>(true)) label.color = new Color32(245, 245, 225, 255);
+                    if (!label.GetComponentInParent<Button>(true)) WorldUIStyle.ApplyText(label);
             }
+            if (closedVisualRoot) WorldUIStyle.ApplyView(closedVisualRoot);
             if (openButton)
             {
                 WorldUIStyle.ApplyButton(openButton);

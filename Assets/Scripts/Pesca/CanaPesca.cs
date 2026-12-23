@@ -405,15 +405,26 @@ public sealed class CanaPesca : MonoBehaviour
         destinoFijado = false;
         if (mano) mano.selectActionTrigger = modoGripAnterior;
         mano = null;
+        // XRI también notifica selectExited al desactivar el objeto o descargar la escena.
+        // Se libera el input, pero una caña inactiva no puede iniciar animaciones.
+        if (!isActiveAndEnabled)
+        {
+            if (rutinaCana != null) StopCoroutine(rutinaCana);
+            if (rutinaBoya != null) StopCoroutine(rutinaBoya);
+            rutinaCana = rutinaBoya = null;
+            return;
+        }
         bool boyaFuera = EstadoActual == Estado.Volando || EstadoActual == Estado.EnAgua;
         if (boyaFuera)
         {
             LanceCancelado?.Invoke();
+            if (!isActiveAndEnabled) return; // un receptor puede desactivar la caña
             if (rutinaBoya != null) StopCoroutine(rutinaBoya);
             rutinaBoya = StartCoroutine(TraerBoya());
         }
         else if (EstadoActual == Estado.EnMano) EstadoActual = Estado.EnSoporte;
         CanaAgarrada?.Invoke(false);
+        if (!isActiveAndEnabled) return;
         rutinaCana = StartCoroutine(VolverAlSoporte());
     }
 
@@ -448,8 +459,8 @@ public sealed class CanaPesca : MonoBehaviour
 
     // Los eventos de activar del interactable se usan como respaldo; el gatillo se lee
     // directamente del mando en Update (LeerGatillo) para no depender de ellos.
-    void AlPulsarGatillo(ActivateEventArgs args) { if (!gatillo && PermitirPesca) PulsarGatillo(); }
-    void AlSoltarGatillo(DeactivateEventArgs args) { if (gatillo && !LeerGatillo(true)) SoltarGatillo(); }
+    void AlPulsarGatillo(ActivateEventArgs args) { if (isActiveAndEnabled && !gatillo && PermitirPesca) PulsarGatillo(); }
+    void AlSoltarGatillo(DeactivateEventArgs args) { if (isActiveAndEnabled && gatillo && !LeerGatillo(true)) SoltarGatillo(); }
 
     void PulsarGatillo()
     {
@@ -878,7 +889,7 @@ public sealed class CanaPesca : MonoBehaviour
     /// <summary>Lanza la boya a un punto del agua sin hacer el gesto (pruebas en el editor).</summary>
     public bool SimularLanzamiento(Vector3 destino)
     {
-        if (EstadoActual != Estado.EnSoporte && EstadoActual != Estado.EnMano) return false;
+        if (!isActiveAndEnabled || (EstadoActual != Estado.EnSoporte && EstadoActual != Estado.EnMano)) return false;
         destino.y = nivelAgua;
         if (!HayAgua(destino)) return false;
         Vector3 origenAgua = new Vector3(punta.position.x, nivelAgua, punta.position.z);
@@ -890,7 +901,7 @@ public sealed class CanaPesca : MonoBehaviour
     /// <summary>Hace como si el jugador hubiera hecho el gesto de recoger (pruebas en el editor).</summary>
     public bool SimularRecogida()
     {
-        if (EstadoActual != Estado.EnAgua) return false;
+        if (!isActiveAndEnabled || EstadoActual != Estado.EnAgua) return false;
         Recoger();
         return true;
     }
@@ -907,7 +918,8 @@ public sealed class CanaPesca : MonoBehaviour
     public void TraerBoyaSinAviso()
     {
         Enganchado = false;
-        if (EstadoActual != Estado.EnAgua) return;
+        // PescaPicada.Cancelar puede llamarse durante OnDisable del mismo objeto.
+        if (!isActiveAndEnabled || EstadoActual != Estado.EnAgua) return;
         recogidaArmada = false;
         if (rutinaBoya != null) StopCoroutine(rutinaBoya);
         rutinaBoya = StartCoroutine(TraerBoya());
@@ -922,9 +934,10 @@ public sealed class CanaPesca : MonoBehaviour
     /// </summary>
     public void RecogerBoya()
     {
-        if (EstadoActual != Estado.Volando && EstadoActual != Estado.EnAgua) return;
+        if (!isActiveAndEnabled || (EstadoActual != Estado.Volando && EstadoActual != Estado.EnAgua)) return;
         lanzamientoArmado = recogidaArmada = false;
         LanceCancelado?.Invoke();
+        if (!isActiveAndEnabled) return;
         if (rutinaBoya != null) StopCoroutine(rutinaBoya);
         rutinaBoya = StartCoroutine(TraerBoya());
     }
