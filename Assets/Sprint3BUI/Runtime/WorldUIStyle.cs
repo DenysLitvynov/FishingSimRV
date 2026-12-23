@@ -25,6 +25,14 @@ namespace FishingRV.UI
         {
             if (!image) return;
             if (image.canvas && image.canvas.name == "Menu_RV") return;
+            if (IsGameView(image))
+            {
+                image.sprite = null;
+                image.overrideSprite = null;
+                image.type = Image.Type.Simple;
+                image.color = IsLightCanvas(image) ? new Color32(246, 239, 218, 250) : new Color32(17, 47, 58, 250);
+                return;
+            }
             if (!panelSprite) panelSprite = Resources.Load<Sprite>("SereneLakeUI/panel_pergamino");
             image.sprite = panelSprite;
             image.overrideSprite = null;
@@ -38,7 +46,9 @@ namespace FishingRV.UI
         public static void ApplyText(TMP_Text label)
         {
             if (!label) return;
-            label.color = Ink;
+            var owner = label.GetComponentInParent<Canvas>(true);
+            if (owner && owner.name == "Menu_RV") return;
+            label.color = IsGameView(label) && !IsLightCanvas(label) ? new Color32(245, 246, 236, 255) : Ink;
             label.raycastTarget = false;
             if (label.name == "Cabecera") ApplyWoodLabel(label);
         }
@@ -46,16 +56,20 @@ namespace FishingRV.UI
         public static void ApplyButton(Button button, string title = null, TMP_FontAsset font = null)
         {
             if (!button) return;
-            var owner = button.GetComponentInParent<Canvas>();
+            var owner = button.GetComponentInParent<Canvas>(true);
             if (owner && owner.name == "Menu_RV") return;
+            bool gameView = IsGameView(button);
+            bool compact = owner && owner.name == "Canvas_AccesoMando";
             var image = button.targetGraphic as Image;
             if (!image) image = button.GetComponent<Image>();
             if (image)
             {
                 if (!buttonSprite) buttonSprite = Resources.Load<Sprite>("SereneLakeUI/boton_madera");
-                image.sprite = buttonSprite;
+                image.sprite = compact ? null : buttonSprite;
                 image.overrideSprite = null;
-                image.type = Image.Type.Simple;
+                image.type = !compact && buttonSprite && buttonSprite.border.sqrMagnitude > 0f ? Image.Type.Sliced : Image.Type.Simple;
+                if (!compact && buttonSprite)
+                    image.pixelsPerUnitMultiplier = buttonSprite.rect.height / Mathf.Max(1f, ((RectTransform)button.transform).rect.height);
                 image.preserveAspect = false;
                 image.color = Color.white;
                 image.raycastTarget = true;
@@ -63,10 +77,10 @@ namespace FishingRV.UI
             }
             button.transition = Selectable.Transition.ColorTint;
             var colors = button.colors;
-            colors.normalColor = ButtonNormal;
-            colors.highlightedColor = ButtonHover;
-            colors.pressedColor = ButtonPressed;
-            colors.selectedColor = ButtonNormal;
+            colors.normalColor = compact ? new Color32(29, 94, 109, 255) : ButtonNormal;
+            colors.highlightedColor = compact ? new Color32(45, 130, 139, 255) : ButtonHover;
+            colors.pressedColor = compact ? new Color32(19, 62, 76, 255) : ButtonPressed;
+            colors.selectedColor = colors.normalColor;
             colors.disabledColor = ButtonDisabled;
             colors.colorMultiplier = 1f;
             colors.fadeDuration = 0.12f;
@@ -87,15 +101,25 @@ namespace FishingRV.UI
             if (title != null) label.text = title;
             // 32 unidades a escala 0.0015. El menú usa 0.0011: conserva el mismo
             // tamaño físico de letra calculando solo su escala de presentación.
-            var canvas = button.GetComponentInParent<Canvas>();
+            var canvas = button.GetComponentInParent<Canvas>(true);
             float scale = canvas ? Mathf.Abs(canvas.transform.lossyScale.y) : 0.0015f;
-            label.fontSize = scale > 0.00001f ? 0.048f / scale : 32f;
-            label.enableAutoSizing = false;
+            label.fontSize = scale < 0.001f ? 30f : scale > 0.00001f ? 0.048f / scale : 32f;
+            label.fontSizeMax = label.fontSize;
+            label.fontSizeMin = label.fontSize - 2f;
+            label.enableAutoSizing = true;
             label.fontStyle = FontStyles.Bold;
             label.alignment = TextAlignmentOptions.Center;
-            label.margin = new Vector4(14f, 3f, 14f, 3f);
+            float left = 14f, right = 14f;
+            if (!compact && buttonSprite && image && image.type == Image.Type.Sliced)
+            {
+                left = buttonSprite.border.x / image.pixelsPerUnitMultiplier + 8f;
+                right = buttonSprite.border.z / image.pixelsPerUnitMultiplier + 8f;
+            }
+            label.margin = new Vector4(left, 3f, right, 3f);
             ApplyText(label);
             ApplyWoodLabel(label);
+            if (gameView) label.outlineWidth = compact ? 0f : 0.12f;
+            WorldUIButtonFeedback.Ensure(button);
             var rect = label.rectTransform;
             rect.anchorMin = Vector2.zero;
             rect.anchorMax = Vector2.one;
@@ -122,6 +146,19 @@ namespace FishingRV.UI
             label.color = new Color32(255, 245, 222, 255);
             label.outlineColor = new Color32(43, 27, 12, 255);
             label.outlineWidth = 0.18f;
+        }
+
+        static bool IsGameView(Component component)
+        {
+            var canvas = component.GetComponentInParent<Canvas>(true);
+            return component.GetComponentInParent<GameWorldUI>(true)
+                || (canvas && canvas.name == "Canvas_AccesoMando");
+        }
+
+        static bool IsLightCanvas(Component component)
+        {
+            var canvas = component.GetComponentInParent<Canvas>(true);
+            return canvas && (canvas.name == "Canvas_FinNivel" || canvas.name == "Canvas_Avisos");
         }
     }
 }

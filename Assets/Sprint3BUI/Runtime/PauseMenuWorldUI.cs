@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.InputSystem;
@@ -19,6 +20,7 @@ namespace FishingRV.UI
         [SerializeField] Button resumeButton;
         [SerializeField] Button restartButton;
         [SerializeField] Button exitButton;
+        [SerializeField] WorldUIConfirmation confirmation;
 
         [Header("Colocación al abrir: fija en el mundo después de ese instante")]
         [SerializeField] Camera viewerCamera;
@@ -43,6 +45,7 @@ namespace FishingRV.UI
         public UnityEvent RestartRequested => restartRequested;
         public UnityEvent ExitRequested => exitRequested;
         public UnityEvent ButtonFeedbackRequested => buttonFeedbackRequested;
+        public event Action<bool> PausedChanged;
 
         void OnEnable()
         {
@@ -72,6 +75,7 @@ namespace FishingRV.UI
             // la transición cerrado -> abierto, nunca en Update/LateUpdate.
             if (paused && !IsPaused && positionOnOpen) PositionInFrontOfViewer();
             IsPaused = paused;
+            if (!paused && confirmation) confirmation.Dismiss();
             if (panelRoot) panelRoot.SetActive(paused);
             if (openPauseButton) openPauseButton.interactable = !paused;
             if (gameplayGroup)
@@ -80,6 +84,7 @@ namespace FishingRV.UI
                 gameplayGroup.interactable = !paused;
                 gameplayGroup.blocksRaycasts = !paused;
             }
+            PausedChanged?.Invoke(paused);
         }
 
         /// <summary>
@@ -132,13 +137,15 @@ namespace FishingRV.UI
         public void RequestRestart()
         {
             buttonFeedbackRequested.Invoke();
-            restartRequested.Invoke();
+            if (confirmation) confirmation.Ask("¿Reiniciar el nivel?", "Se perderá el progreso de este nivel.", restartRequested.Invoke);
+            else restartRequested.Invoke();
         }
 
         public void RequestExit()
         {
             buttonFeedbackRequested.Invoke();
-            exitRequested.Invoke();
+            if (confirmation) confirmation.Ask("¿Volver a la caseta?", "Saldrás de la partida actual.", exitRequested.Invoke);
+            else exitRequested.Invoke();
         }
 
         void OnTogglePerformed(InputAction.CallbackContext context)

@@ -232,11 +232,14 @@ namespace FishingRV.UI.Editor
             var forward = camera ? Vector3.ProjectOnPlane(camera.transform.forward, Vector3.up) : Vector3.forward;
             if (forward.sqrMagnitude < 0.01f) forward = Vector3.forward;
             forward.Normalize();
-            float heightOffset = name == "UI_Juego_WorldSpace" ? -0.35f : 0f;
-            instance.transform.SetPositionAndRotation(
-                (camera ? camera.transform.position : new Vector3(0, 1.4f, 0))
-                    + forward * 1.6f + Vector3.up * heightOffset,
-                Quaternion.LookRotation(forward, Vector3.up));
+            var position = (camera ? camera.transform.position : new Vector3(0, 1.6f, 0)) + forward * 1.6f;
+            if (name == "Pizarra_Tutorial_3D")
+            {
+                // El pivote de la pizarra está en el suelo del soporte.
+                var origin = camera ? camera.GetComponentInParent<Unity.XR.CoreUtils.XROrigin>() : null;
+                position.y = origin ? origin.transform.position.y : camera ? camera.transform.position.y - 1.6f : 0f;
+            }
+            instance.transform.SetPositionAndRotation(position, Quaternion.LookRotation(forward, Vector3.up));
             var binder = instance.GetComponent<WorldUICameraBinder>();
             if (binder) binder.BindCamera();
             return true;

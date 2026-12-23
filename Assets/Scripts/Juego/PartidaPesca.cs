@@ -684,7 +684,7 @@ public sealed class PartidaPesca : MonoBehaviour
         int segundo = Mathf.CeilToInt(TiempoRestante);
         if (!forzar && segundo == ultimoSegundo) return;
         ultimoSegundo = segundo;
-        if (ui) ui.SetMatchState(Puntos, NivelActual, TiempoTexto);
+        if (ui) { ui.SetMatchState(Puntos, NivelActual, TiempoTexto); ui.SetObjective(Objetivo); }
         Cambio?.Invoke();
     }
 
@@ -696,6 +696,8 @@ public sealed class PartidaPesca : MonoBehaviour
 
     void CrearAviso()
     {
+        // T007 presenta los mismos mensajes recibidos; se conserva el texto 3D como respaldo.
+        if (ui) return;
         avisoTitulo = CrearTexto("Aviso partida (título)", 1.5f, FontStyles.Bold);
         avisoDetalle = CrearTexto("Aviso partida (detalle)", 0.75f, FontStyles.Normal);
         avisoTitulo.transform.SetParent(transform, false);
@@ -723,6 +725,7 @@ public sealed class PartidaPesca : MonoBehaviour
     /// <summary>Aviso grande, fijo en el mundo delante del jugador (no sigue a la cabeza, para no marear).</summary>
     void MostrarAviso(string titulo, string detalle, Color color, float duracion)
     {
+        if (ui) { ui.ShowMessage(titulo, detalle, color, duracion); return; }
         if (!avisoTitulo || !cabeza) return;
         var head = cabeza.transform;
         Vector3 delante = Vector3.ProjectOnPlane(head.forward, Vector3.up);
@@ -742,6 +745,7 @@ public sealed class PartidaPesca : MonoBehaviour
 
     void OcultarAviso()
     {
+        if (ui) ui.HideNotice();
         avisoHasta = 0f;
         if (avisoTitulo) avisoTitulo.gameObject.SetActive(false);
     }

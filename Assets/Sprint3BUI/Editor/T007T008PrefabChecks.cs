@@ -31,7 +31,8 @@ namespace FishingRV.UI.Editor
                             Report(canvas.name + ": falta World Space.", ref errors);
                         if (!canvas.GetComponent<TrackedDeviceGraphicRaycaster>())
                             Report(canvas.name + ": falta TrackedDeviceGraphicRaycaster.", ref errors);
-                        if (Mathf.Abs(canvas.transform.localScale.x - 0.0015f) > 0.00001f)
+                        float expectedScale = canvas.name == "Canvas_AccesoMando" ? 0.0006f : 0.0015f;
+                        if (Mathf.Abs(canvas.transform.localScale.x - expectedScale) > 0.00001f)
                             Report(canvas.name + ": escala del Canvas inesperada.", ref errors);
                     }
                     foreach (var label in root.GetComponentsInChildren<TMP_Text>(true))
@@ -40,13 +41,15 @@ namespace FishingRV.UI.Editor
                         if (label.fontSize < 30) Report(label.name + ": tamaño inferior a 30.", ref errors);
                     }
                     if (name == "UI_Juego_WorldSpace"
-                        && (!root.GetComponent<GameWorldUI>() || !root.GetComponent<PauseMenuWorldUI>()))
+                        && (!root.GetComponent<GameWorldUI>() || !root.GetComponent<PauseMenuWorldUI>()
+                            || !root.GetComponent<GameWorldUIPresentation>() || !root.GetComponent<WorldUIConfirmation>()))
                         Report(name + ": faltan los controladores T007.", ref errors);
                     var tutorial = root.GetComponent<BlackboardTutorialUI>();
                     if (name == "Pizarra_Tutorial_3D" && (!tutorial || tutorial.PageCount != 4))
                         Report(name + ": deben existir cuatro páginas.", ref errors);
-                    if (GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(root) > 0)
-                        Report(name + ": hay un script perdido en la raíz.", ref errors);
+                    foreach (var child in root.GetComponentsInChildren<Transform>(true))
+                        if (GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(child.gameObject) > 0)
+                            Report(name + ": hay un script perdido en " + child.name, ref errors);
                 }
                 catch (Exception exception) { Report(path + ": " + exception.Message, ref errors); }
                 finally { if (root) PrefabUtility.UnloadPrefabContents(root); }

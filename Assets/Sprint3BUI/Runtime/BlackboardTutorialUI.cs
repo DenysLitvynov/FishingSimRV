@@ -34,6 +34,10 @@ namespace FishingRV.UI
         [SerializeField] Button playButton;
         [Tooltip("Hijo con madera y Canvas. Nunca el objeto de este controlador.")]
         [SerializeField] GameObject boardVisualRoot;
+        [SerializeField] GameObject closedVisualRoot;
+        [SerializeField] GameObject supportRoot;
+        [SerializeField] Button openButton;
+        [SerializeField] UnityEvent openRequested = new UnityEvent();
 
         [Header("Navegación de la caseta; no se cargan escenas desde esta vista")]
         [SerializeField] UnityEvent closeRequested = new UnityEvent();
@@ -43,32 +47,13 @@ namespace FishingRV.UI
         [SerializeField] TutorialPage[] pages =
         {
             new TutorialPage("Controles con mandos",
-                "<b>Coger</b> · Pulsa el agarre (grip) junto a la caña.\n"
-                + "<b>Lanzar</b> · Mantén el gatillo, haz el gesto de lanzamiento y suéltalo.\n"
-                + "<b>Recoger</b> · Mantén el gatillo y tira de la caña hacia atrás.\n"
-                + "<b>Moverte</b> · Usa el teletransporte del mando.\n"
-                + "<b>Elegir opciones</b> · Apunta con el rayo y pulsa el gatillo.\n"
-                + "<b>Pausa</b> · Usa el botón asignado al menú."),
-            new TutorialPage("Objetivo del juego",
-                "Consigue los puntos objetivo antes de que termine el tiempo.\n\n"
-                + "<b>1.</b> Lanza hacia una marca de color en el agua.\n"
-                + "<b>2.</b> Espera la picada: boya hundida, sonido y vibración.\n"
-                + "<b>3.</b> Recoge dentro de la ventana para capturar el pez.\n\n"
-                + "Si recoges antes o demasiado tarde, el pez escapa. "
-                + "Al acabar el nivel verás si puedes avanzar o repetir."),
-            new TutorialPage("Rarezas de los peces",
-                "<color=#4D5960><b>GRIS</b></color> · Común · Perca\n\n"
-                + "<color=#23753D><b>VERDE</b></color> · Poco común · Trucha\n\n"
-                + "<color=#1F5F9E><b>AZUL</b></color> · Raro · Black bass\n\n"
-                + "<color=#7139A4><b>VIOLETA</b></color> · Épico · Lucio\n\n"
-                + "<color=#8B5710><b>DORADO</b></color> · Legendario · Siluro gigante"),
-            new TutorialPage("Puntos y progresión",
-                "Común: <b>10</b> · Poco común: <b>20</b> puntos.\n"
-                + "Raro: <b>40</b> · Épico: <b>60</b> puntos.\n"
-                + "Legendario: <b>100</b> puntos.\n\n"
-                + "Cada captura añade los puntos de su rareza al total de la partida.\n\n"
-                + "Cuanto más raro es el pez, menos tiempo tienes para recoger. "
-                + "Los peces escapados no suman puntos.")
+                "<b>Coger / soltar</b> · Pulsa el grip junto a la caña.\n<b>Apuntar</b> · El aro azul señala el destino.\n<b>Lanzar</b> · Gatillo y golpe hacia el aro amarillo.\n\n<b>Recoger</b> · Gatillo y caña hacia atrás.\n<b>Moverte</b> · Teletransporte con el mando.\n<b>Pausa</b> · Botón Menú o acceso Pausa del mando."),
+            new TutorialPage("Tu objetivo",
+                "<b>Alcanza la meta de puntos antes de que acabe el tiempo.</b>\n\n<b>1.</b> Lanza hacia una marca de pesca.\n<b>2.</b> Espera la boya hundida, sonido y vibración.\n<b>3.</b> Recoge a tiempo para capturar el pez.\n\nAl terminar verás si puedes avanzar o repetir."),
+            new TutorialPage("Reconoce las rarezas",
+                "<color=#D0D5D8><b>GRIS · COMÚN</b></color> · Perca\n\n<color=#9BE0AB><b>VERDE · POCO COMÚN</b></color> · Trucha\n\n<color=#91CBFF><b>AZUL · RARO</b></color> · Black bass\n\n<color=#D8B5FF><b>VIOLETA · ÉPICO</b></color> · Lucio\n\n<color=#FFE09A><b>DORADO · LEGENDARIO</b></color> · Siluro gigante"),
+            new TutorialPage("Cada captura cuenta",
+                "<b>Puntos por rareza</b>\n\nComún · <b>10 puntos</b>\nPoco común · <b>20 puntos</b>\nRaro · <b>40 puntos</b>\nÉpico · <b>60 puntos</b>\nLegendario · <b>100 puntos</b>\n\nLos peces escapados no suman puntos.")
         };
 
         [Header("Hugo puede conectar aquí el sonido común de los botones")]
@@ -80,10 +65,13 @@ namespace FishingRV.UI
         public UnityEvent PageChanged => pageChanged;
         public UnityEvent CloseRequested => closeRequested;
         public UnityEvent PlayRequested => playRequested;
+        public UnityEvent OpenRequested => openRequested;
 
         void OnEnable()
         {
-            WorldUIStyle.ApplyView(gameObject);
+            WorldUIStyle.ApplyView(boardVisualRoot ? boardVisualRoot : gameObject);
+            ApplyChalkStyle();
+            if (openButton) openButton.onClick.AddListener(RequestOpen);
             if (previousButton) previousButton.onClick.AddListener(PreviousPage);
             if (nextButton) nextButton.onClick.AddListener(NextPage);
             if (closeButton) closeButton.onClick.AddListener(RequestClose);
@@ -94,6 +82,7 @@ namespace FishingRV.UI
 
         void OnDisable()
         {
+            if (openButton) openButton.onClick.RemoveListener(RequestOpen);
             if (previousButton) previousButton.onClick.RemoveListener(PreviousPage);
             if (nextButton) nextButton.onClick.RemoveListener(NextPage);
             if (closeButton) closeButton.onClick.RemoveListener(RequestClose);
@@ -116,6 +105,8 @@ namespace FishingRV.UI
 
         public void Show() { SetVisible(true); }
         public void Hide() { SetVisible(false); }
+        public void SetAvailable(bool available) { if (supportRoot) supportRoot.SetActive(available); }
+        public void RequestOpen() { ShowFirstPage(); Show(); openRequested.Invoke(); }
 
         public void SetVisible(bool visible)
         {
@@ -127,19 +118,37 @@ namespace FishingRV.UI
             }
             if (boardVisualRoot && boardVisualRoot != gameObject)
                 boardVisualRoot.SetActive(visible);
+            if (closedVisualRoot) closedVisualRoot.SetActive(!visible);
         }
 
-        void RequestClose() { closeRequested.Invoke(); }
+        void RequestClose() { Hide(); closeRequested.Invoke(); }
         void RequestPlay() { playRequested.Invoke(); }
 
         void RenderPage()
         {
+            currentPage = Mathf.Clamp(currentPage, 0, Mathf.Max(0, PageCount - 1));
             TutorialPage page = PageCount > 0 ? pages[currentPage] : null;
             if (titleText) titleText.text = page == null ? "Instrucciones" : page.title;
             if (bodyText) bodyText.text = page == null ? string.Empty : page.content;
             if (pageText) pageText.text = PageCount == 0 ? "0 / 0" : (currentPage + 1) + " / " + PageCount;
             if (previousButton) previousButton.interactable = PageCount > 0 && currentPage > 0;
             if (nextButton) nextButton.interactable = PageCount > 0 && currentPage < PageCount - 1;
+        }
+
+        void ApplyChalkStyle()
+        {
+            if (contentGroup)
+            {
+                var background = contentGroup.GetComponent<Image>();
+                if (background) { background.sprite = null; background.color = new Color32(17, 43, 34, 255); }
+                foreach (var label in contentGroup.GetComponentsInChildren<TMP_Text>(true))
+                    if (!label.GetComponentInParent<Button>(true)) label.color = new Color32(245, 245, 225, 255);
+            }
+            if (openButton)
+            {
+                WorldUIStyle.ApplyButton(openButton);
+                WorldUIButtonFeedback.Ensure(openButton);
+            }
         }
     }
 }

@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.Globalization;
 using TMPro;
 using UnityEngine;
@@ -18,6 +20,12 @@ namespace FishingRV.UI
         [SerializeField] TMP_Text scoreText;
         [SerializeField] TMP_Text levelText;
         [SerializeField] TMP_Text timeText;
+        [SerializeField] TMP_Text objectiveText;
+        [SerializeField] TMP_Text[] pauseScoreCopies;
+        [SerializeField] TMP_Text[] pauseLevelCopies;
+        [SerializeField] TMP_Text[] pauseTimeCopies;
+        [SerializeField] TMP_Text[] pauseObjectiveCopies;
+        [SerializeField] WorldUIConfirmation confirmation;
 
         [Header("Avisos: un hijo visual, separado de este componente")]
         [SerializeField] GameObject noticeRoot;
@@ -43,6 +51,10 @@ namespace FishingRV.UI
         public UnityEvent RetryRequested => retryRequested;
         public UnityEvent MenuRequested => menuRequested;
         public UnityEvent ButtonFeedbackRequested => buttonFeedbackRequested;
+        public event Action<float> NoticePresented;
+        public event Action NoticeHidden;
+        public event Action<bool> LevelEndVisibilityChanged;
+        public bool IsResultVisible => levelEndRoot && levelEndRoot.activeSelf;
 
         void OnEnable()
         {
@@ -61,18 +73,31 @@ namespace FishingRV.UI
 
         public void SetScore(int score)
         {
-            if (scoreText) scoreText.text = score.ToString(CultureInfo.InvariantCulture);
+            SetCopies(scoreText, pauseScoreCopies, score.ToString(CultureInfo.InvariantCulture));
         }
 
         public void SetLevel(int level)
         {
-            if (levelText) levelText.text = level.ToString(CultureInfo.InvariantCulture);
+            SetCopies(levelText, pauseLevelCopies, level.ToString(CultureInfo.InvariantCulture));
         }
 
         /// <param name="formattedTime">Ejemplo: "02:15". La Tarea 5 lleva el reloj.</param>
         public void SetTimeText(string formattedTime)
         {
-            if (timeText) timeText.text = formattedTime ?? string.Empty;
+            SetCopies(timeText, pauseTimeCopies, formattedTime ?? string.Empty);
+        }
+
+        /// <summary>Meta ya calculada y elegida por T005. Solo convierte el dato en texto.</summary>
+        public void SetObjective(int objective)
+        {
+            SetCopies(objectiveText, pauseObjectiveCopies, "Meta " + objective.ToString(CultureInfo.InvariantCulture));
+        }
+
+        static void SetCopies(TMP_Text primary, TMP_Text[] copies, string value)
+        {
+            if (primary) primary.text = value;
+            if (copies == null) return;
+            foreach (var copy in copies) if (copy) copy.text = value;
         }
 
         public void SetMatchState(int score, int level, string formattedTime)
@@ -108,6 +133,13 @@ namespace FishingRV.UI
         public void HideNotice()
         {
             if (noticeRoot) noticeRoot.SetActive(false);
+            NoticeHidden?.Invoke();
+        }
+
+        /// <summary>Texto, color y duración visual recibidos de T005; no modifica la partida.</summary>
+        public void ShowMessage(string title, string details, Color accent, float visibleSeconds)
+        {
+            ShowNotice(title, details, accent, visibleSeconds);
         }
 
         /// <summary>Los dos booleanos son decisiones de la Tarea 5, nunca de la vista.</summary>
@@ -118,29 +150,49 @@ namespace FishingRV.UI
             if (levelEndBody) levelEndBody.text = details ?? string.Empty;
             if (nextLevelButton) nextLevelButton.gameObject.SetActive(canAdvance);
             if (retryButton) retryButton.gameObject.SetActive(canRetry);
+            LayoutResultActions();
             if (levelEndRoot) levelEndRoot.SetActive(true);
+            LevelEndVisibilityChanged?.Invoke(true);
         }
 
         public void HideLevelEnd()
         {
             if (levelEndRoot) levelEndRoot.SetActive(false);
+            LevelEndVisibilityChanged?.Invoke(false);
         }
 
         public void ResetView()
         {
-            if (scoreText) scoreText.text = "--";
-            if (levelText) levelText.text = "--";
-            if (timeText) timeText.text = "--:--";
+            SetCopies(scoreText, pauseScoreCopies, "--");
+            SetCopies(levelText, pauseLevelCopies, "--");
+            SetCopies(timeText, pauseTimeCopies, "--:--");
+            SetCopies(objectiveText, pauseObjectiveCopies, "Meta --");
             HideNotice();
             HideLevelEnd();
         }
 
-        void ShowNotice(string title, string body, Color accent)
+        void ShowNotice(string title, string body, Color accent, float visibleSeconds = 3f)
         {
             if (noticeTitle) noticeTitle.text = title ?? string.Empty;
             if (noticeBody) noticeBody.text = body ?? string.Empty;
             if (noticeAccent) noticeAccent.color = accent;
             if (noticeRoot) noticeRoot.SetActive(true);
+            NoticePresented?.Invoke(visibleSeconds);
+        }
+
+        void LayoutResultActions()
+        {
+            // Distribución visual según los botones que T005 permite mostrar.
+            var visible = new List<Button>(3);
+            foreach (var button in new[] { nextLevelButton, retryButton, menuButton })
+                if (button && button.gameObject.activeSelf) visible.Add(button);
+            float width = visible.Count > 2 ? 262f : 370f;
+            for (int i = 0; i < visible.Count; i++)
+            {
+                var rect = (RectTransform)visible[i].transform;
+                rect.sizeDelta = new Vector2(width, 92f);
+                rect.anchoredPosition = new Vector2((i - (visible.Count - 1) * 0.5f) * (width + 24f), -280f);
+            }
         }
 
         void RequestNextLevel()
@@ -152,13 +204,15 @@ namespace FishingRV.UI
         void RequestRetry()
         {
             buttonFeedbackRequested.Invoke();
-            retryRequested.Invoke();
+            if (confirmation) confirmation.Ask("¿Repetir este nivel?", "El progreso de este nivel se reiniciará.", retryRequested.Invoke);
+            else retryRequested.Invoke();
         }
 
         void RequestMenu()
         {
             buttonFeedbackRequested.Invoke();
-            menuRequested.Invoke();
+            if (confirmation) confirmation.Ask("¿Volver a la caseta?", "Saldrás de la partida actual.", menuRequested.Invoke);
+            else menuRequested.Invoke();
         }
     }
 }

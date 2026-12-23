@@ -97,6 +97,8 @@ public sealed class MenuRVController : MonoBehaviour
             worldTutorial.CloseRequested.AddListener(CloseInstructions);
             worldTutorial.PlayRequested.AddListener(PlayFromWorldTutorial);
             worldTutorial.PageChanged.AddListener(MenuRVAudio.Click);
+            worldTutorial.OpenRequested.AddListener(OpenInstructions);
+            worldTutorial.SetAvailable(true);
             worldTutorial.Hide();
         }
         else BuildInstructionsPanel();
@@ -180,7 +182,7 @@ public sealed class MenuRVController : MonoBehaviour
 #if UNITY_EDITOR
         Debug.Log("Menú: Ver tráiler pulsado con UI.", this);
 #endif
-        if (videoMode || loadingGame || instructionsOpen) return;
+        if (videoMode || loadingGame) return;
         if (!headCamera || !introClip || !panoramicMaterial)
         {
             ReportMenuProblem("Falta la cámara, el vídeo o el material panorámico.");
@@ -200,6 +202,7 @@ public sealed class MenuRVController : MonoBehaviour
         savedClearFlags = headCamera.clearFlags;
         savedCullingMask = headCamera.cullingMask;
         videoMode = true;
+        instructionsOpen = false;
 
         // Keep controller models and rays visible while hiding the lake geometry.
         rigLayers.Clear();
@@ -218,6 +221,7 @@ public sealed class MenuRVController : MonoBehaviour
         videoMaterial.SetFloat("_Rotation", headCamera.transform.eulerAngles.y);
         RenderSettings.skybox = videoMaterial;
         SetMenuVisible(false);
+        if (worldTutorial) { worldTutorial.Hide(); worldTutorial.SetAvailable(false); }
         PlaceVideoControlsAtFeet();
         controls.gameObject.SetActive(true);
         PrepareVideo("Preparando vídeo 360º…");
@@ -228,12 +232,14 @@ public sealed class MenuRVController : MonoBehaviour
 #if UNITY_EDITOR
         Debug.Log("Menú: Minijuego pulsado con UI.", this);
 #endif
-        if (loadingGame || videoMode || instructionsOpen) return;
+        if (loadingGame || videoMode) return;
         if (!CanOpenGameScene())
         {
             ReportMenuProblem("Añade la escena Juego a Build Profiles > Scene List.");
             return;
         }
+        instructionsOpen = false;
+        if (worldTutorial) { worldTutorial.Hide(); worldTutorial.SetAvailable(false); }
         loadingGame = true;
         MenuRVAudio.GameSelected();
         videoButton.interactable = false;
@@ -251,7 +257,7 @@ public sealed class MenuRVController : MonoBehaviour
         if (loadingGame || videoMode || instructionsOpen) return;
         MenuRVAudio.InstructionsSelected();
         instructionsOpen = true;
-        SetMenuVisible(false);
+        SetMenuVisible(true);
         if (worldTutorial)
         {
             worldTutorial.ShowFirstPage();
@@ -327,6 +333,8 @@ public sealed class MenuRVController : MonoBehaviour
         // Keep the current scene and simulator alive throughout the transition.
         RestoreMenuPose();
         RestoreView();
+        if (worldTutorial) { worldTutorial.SetAvailable(true); worldTutorial.Hide(); }
+        instructionsOpen = false;
         SetMenuVisible(true);
         PlacePanel(menuCanvas, 0f);
         SetInstruction(DefaultInstruction);
@@ -726,6 +734,7 @@ public sealed class MenuRVController : MonoBehaviour
             worldTutorial.CloseRequested.RemoveListener(CloseInstructions);
             worldTutorial.PlayRequested.RemoveListener(PlayFromWorldTutorial);
             worldTutorial.PageChanged.RemoveListener(MenuRVAudio.Click);
+            worldTutorial.OpenRequested.RemoveListener(OpenInstructions);
         }
         if (player)
         {
