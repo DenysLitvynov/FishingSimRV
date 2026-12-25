@@ -175,9 +175,8 @@ MonoBehaviour:
     type: 3
   m_Name: null
   m_EditorClassIdentifier: null
-  m_Material:
-    fileID: 0
-  m_Color: {r: 1, g: 1, b: 1, a: 0}
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.9803921568627451, g: 0.8980392156862745, b: 0.7764705882352941, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding:
     x: 0
@@ -188,8 +187,11 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
-  m_Type: 0
+  m_Sprite:
+    fileID: 21300000
+    guid: 2d7a71082364526796a025860e1536de
+    type: 3
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -197,7 +199,7 @@ MonoBehaviour:
   m_FillClockwise: 1
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
+  m_PixelsPerUnitMultiplier: 0.5718085106382979
   horizontalAlignment: 1
   verticalAlignment: 0.5
 --- !u!222 &125099444
@@ -2445,7 +2447,7 @@ RectTransform:
   m_AnchoredPosition:
     x: 0
     y: -20
-  m_SizeDelta: {x: 282, y: 440}
+  m_SizeDelta: {x: 292, y: 440}
   m_Pivot:
     x: 0.5
     y: 0.5
@@ -2951,7 +2953,7 @@ RectTransform:
   m_AnchoredPosition:
     x: -300
     y: -20
-  m_SizeDelta: {x: 282, y: 440}
+  m_SizeDelta: {x: 292, y: 440}
   m_Pivot:
     x: 0.5
     y: 0.5
@@ -3259,7 +3261,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.98, g: 0.96, b: 0.86, a: 1}
+  m_fontColor: {r: 1, g: 0.9764705882352941, b: 0.9215686274509803, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -3302,8 +3304,8 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 1
-  m_VerticalAlignment: 256
+  m_HorizontalAlignment: 2
+  m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
@@ -3451,7 +3453,7 @@ RectTransform:
   m_AnchoredPosition:
     x: 300
     y: -20
-  m_SizeDelta: {x: 282, y: 440}
+  m_SizeDelta: {x: 292, y: 440}
   m_Pivot:
     x: 0.5
     y: 0.5
@@ -3971,9 +3973,8 @@ MonoBehaviour:
     type: 3
   m_Name: null
   m_EditorClassIdentifier: null
-  m_Material:
-    fileID: 0
-  m_Color: {r: 1, g: 1, b: 1, a: 0}
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.9803921568627451, g: 0.8980392156862745, b: 0.7764705882352941, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding:
     x: 0
@@ -3984,8 +3985,11 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
-  m_Type: 0
+  m_Sprite:
+    fileID: 21300000
+    guid: 2d7a71082364526796a025860e1536de
+    type: 3
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -3993,7 +3997,7 @@ MonoBehaviour:
   m_FillClockwise: 1
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
+  m_PixelsPerUnitMultiplier: 0.5718085106382979
   horizontalAlignment: 1
   verticalAlignment: 0.5
 --- !u!225 &3100000017
@@ -4505,8 +4509,10 @@ RectTransform:
   m_AnchorMax:
     x: 0.5
     y: 0.5
-  m_AnchoredPosition: {x: 0, y: 18}
-  m_SizeDelta: {x: 800, y: 390}
+  m_AnchoredPosition:
+    x: 0
+    y: 18
+  m_SizeDelta: {x: 840, y: 390}
   m_Pivot:
     x: 0.5
     y: 0.5
@@ -4585,11 +4591,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4292802303
-  m_fontColor:
-    r: 1
-    g: 0.9647058823529412
-    b: 0.8705882352941177
-    a: 1
+  m_fontColor: {r: 1, g: 0.9764705882352941, b: 0.9215686274509803, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -4625,12 +4627,12 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 30
-  m_fontSizeBase: 30
+  m_fontSize: 34
+  m_fontSizeBase: 34
   m_fontWeight: 400
   m_enableAutoSizing: 0
-  m_fontSizeMin: 30
-  m_fontSizeMax: 30
+  m_fontSizeMin: 34
+  m_fontSizeMax: 34
   m_fontStyle: 0
   m_HorizontalAlignment: 1
   m_VerticalAlignment: 256
@@ -4638,7 +4640,7 @@ MonoBehaviour:
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
   m_wordSpacing: 0
-  m_lineSpacing: 0
+  m_lineSpacing: 1.5
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
@@ -9023,11 +9025,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor:
-    r: 0.98
-    g: 0.96
-    b: 0.86
-    a: 1
+  m_fontColor: {r: 1, g: 0.9764705882352941, b: 0.9215686274509803, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -9063,12 +9061,12 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 34
-  m_fontSizeBase: 34
+  m_fontSize: 38
+  m_fontSizeBase: 38
   m_fontWeight: 400
   m_enableAutoSizing: 0
-  m_fontSizeMin: 34
-  m_fontSizeMax: 34
+  m_fontSizeMin: 38
+  m_fontSizeMax: 38
   m_fontStyle: 1
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -9243,11 +9241,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor:
-    r: 0.98
-    g: 0.96
-    b: 0.86
-    a: 1
+  m_fontColor: {r: 1, g: 0.9764705882352941, b: 0.9215686274509803, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -9283,12 +9277,12 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 34
-  m_fontSizeBase: 34
+  m_fontSize: 38
+  m_fontSizeBase: 38
   m_fontWeight: 400
   m_enableAutoSizing: 0
-  m_fontSizeMin: 34
-  m_fontSizeMax: 34
+  m_fontSizeMin: 38
+  m_fontSizeMax: 38
   m_fontStyle: 1
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -9463,11 +9457,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor:
-    r: 0.98
-    g: 0.96
-    b: 0.86
-    a: 1
+  m_fontColor: {r: 1, g: 0.9764705882352941, b: 0.9215686274509803, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -9503,12 +9493,12 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 34
-  m_fontSizeBase: 34
+  m_fontSize: 38
+  m_fontSizeBase: 38
   m_fontWeight: 400
   m_enableAutoSizing: 0
-  m_fontSizeMin: 34
-  m_fontSizeMax: 34
+  m_fontSizeMin: 38
+  m_fontSizeMax: 38
   m_fontStyle: 1
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -9683,11 +9673,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor:
-    r: 0.98
-    g: 0.96
-    b: 0.86
-    a: 1
+  m_fontColor: {r: 1, g: 0.9764705882352941, b: 0.9215686274509803, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -9723,12 +9709,12 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 48
-  m_fontSizeBase: 48
+  m_fontSize: 52
+  m_fontSizeBase: 52
   m_fontWeight: 400
   m_enableAutoSizing: 0
-  m_fontSizeMin: 48
-  m_fontSizeMax: 48
+  m_fontSizeMin: 52
+  m_fontSizeMax: 52
   m_fontStyle: 1
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -9903,11 +9889,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor:
-    r: 0.98
-    g: 0.96
-    b: 0.86
-    a: 1
+  m_fontColor: {r: 1, g: 0.9764705882352941, b: 0.9215686274509803, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -9943,12 +9925,12 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 30
-  m_fontSizeBase: 30
+  m_fontSize: 32
+  m_fontSizeBase: 32
   m_fontWeight: 400
   m_enableAutoSizing: 0
-  m_fontSizeMin: 30
-  m_fontSizeMax: 30
+  m_fontSizeMin: 32
+  m_fontSizeMax: 32
   m_fontStyle: 1
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -10045,8 +10027,18 @@ MonoBehaviour:
     guid: 51a2cfd4486f586a88cb5f29df50368c
     type: 3
   readingCanvases:
-  - {fileID: 423353818}
-  - {fileID: 3100000012}
+  - fileID: 423353818
+  - fileID: 3100000012
+  woodSurfaces:
+  - fileID: 125099443
+  - fileID: 3100000016
+  readableBodyText:
+    fileID: 3100000029
+  propVisualMaterial:
+    fileID: 2100000
+    guid: e8b3b39bed9e50ffba7a11724b82e5a5
+    type: 2
+  visualScales: {x: 1.55, y: 1.32, z: 1.28}
 --- !u!1001 &451999418
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -17,17 +17,49 @@ namespace FishingRV.UI
         static Sprite woodPanel;
         static Sprite buttonSprite;
 
+        static void LoadWoodPanel()
+        {
+            if (woodPanel) return;
+            var sprites = Resources.LoadAll<Sprite>("SereneLakeUI/panel_madera");
+            if (sprites.Length > 0) woodPanel = sprites[0];
+        }
+
+        /// <summary>Superficie de madera visible, también en Menu_RV, sin depender de las luces de la caseta.</summary>
+        public static void ApplyBoardSurface(Image image)
+        {
+            if (!image) return;
+            LoadWoodPanel();
+            image.enabled = true;
+            image.material = null; // Material UI por defecto: mantiene el color de la textura en World Space.
+            image.overrideSprite = null;
+            image.sprite = woodPanel;
+            image.type = woodPanel ? Image.Type.Sliced : Image.Type.Simple;
+            image.preserveAspect = false;
+            image.pixelsPerUnitMultiplier = woodPanel
+                ? woodPanel.rect.height / Mathf.Max(1f, image.rectTransform.rect.height) : 1f;
+            image.color = woodPanel ? new Color32(250, 229, 198, 255) : new Color32(111, 66, 31, 255);
+            image.raycastTarget = false;
+            var outline = image.GetComponent<Outline>();
+            if (outline) outline.enabled = false;
+            image.SetAllDirty();
+        }
+
+        /// <summary>Texto marfil con contorno marrón para leer encima de la veta.</summary>
+        public static void ApplyBoardText(TMP_Text label)
+        {
+            if (!label) return;
+            label.color = new Color32(255, 249, 235, 255);
+            label.outlineColor = new Color32(39, 20, 8, 255);
+            label.outlineWidth = 0.18f;
+            label.raycastTarget = false;
+        }
+
         public static void ApplyPanel(Image image, float opacity = 1f)
         {
             if (!image) return;
             var canvas = image.GetComponentInParent<Canvas>(true);
             if (canvas && canvas.name == "Menu_RV") return;
-            if (!woodPanel)
-            {
-                // El sprite selecciona únicamente las tablas del atlas de la caseta.
-                var sprites = Resources.LoadAll<Sprite>("SereneLakeUI/panel_madera");
-                if (sprites.Length > 0) woodPanel = sprites[0];
-            }
+            LoadWoodPanel();
             image.sprite = woodPanel;
             image.overrideSprite = null;
             image.type = woodPanel ? Image.Type.Sliced : Image.Type.Simple;
