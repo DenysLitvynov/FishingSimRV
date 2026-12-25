@@ -17,6 +17,7 @@ namespace FishingRV.UI
             if (!audioSource) audioSource = gameObject.AddComponent<AudioSource>();
             audioSource.playOnAwake = false;
             audioSource.spatialBlend = 0f;
+            AudioJuego.Enrutar(audioSource, AudioJuego.Canal.Interfaz);
         }
 
         void OnEnable()

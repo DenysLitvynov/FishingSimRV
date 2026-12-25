@@ -18,13 +18,19 @@ public sealed class MenuRVAudio : MonoBehaviour
         "SereneLake_Anzuelos_Selection_Arcade", "SereneLake_Seleccion_Anzuelos_Limpia",
         "SereneLake_Seleccion_Anzuelos", "SereneLake_Boton_Referencia",
         "SereneLake_Boton_Chapuzon", "SereneLake_Boton_Pesca", "ui_boton_serenelake",
-        "ui_click_menu_original","360trailer_audio"
+        "ui_click_menu_original","360trailer_audio",
+        // Tarea 10 (Sprint 3B)
+        "musica_lago", "cana_lanzar", "boya_chapoteo", "picada", "carrete_recoger", "carrete_freno", "pez_salto",
+        "captura", "captura_rara", "pez_escapa", "sedal_roto", "marca_aparece", "marca_desaparece",
+        "nivel_inicio", "nivel_superado", "nivel_fallado", "aviso_tiempo", "cuenta_atras",
+        "perilla_clic", "radio_sintoniza", "estufa_loop", "reloj_loop", "agua_casco_loop", "viento_loop",
+        "pajaro_1", "pajaro_2", "pajaro_3", "pato", "rana"
     };
 
     static readonly string[] MenuPlaylist =
         { "SereneLake_Menu_Theme_Animated" };
     static readonly string[] GamePlaylist =
-        { "SereneLake_Seleccion_Anzuelos_Limpia", "SereneLake_Anzuelos_Selection_Arcade", "SereneLake_Seleccion_Anzuelos" };
+        { "musica_lago", "SereneLake_Seleccion_Anzuelos_Limpia", "musica_lago", "SereneLake_Anzuelos_Selection_Arcade", "SereneLake_Seleccion_Anzuelos" };
     static readonly float[] CueTimes = { 0.6f, 3.2f, 12.6f, 19.7f, 26.18f, 27.4f, 36.6f };
     static readonly string[] CueNames =
     {
@@ -33,9 +39,14 @@ public sealed class MenuRVAudio : MonoBehaviour
     };
 
     static MenuRVAudio instance;
+
+    /// <summary>Verdadero mientras se ve el vídeo 360º: el resto del mundo calla.</summary>
+    public static bool VideoActivo => instance && instance.videoActive;
+
     readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
     AudioSource music;
     AudioSource ambient;
+    AudioSource wind;
     AudioSource ui;
     AudioSource effects;
     AudioSource trailerMusic;
@@ -76,11 +87,12 @@ public sealed class MenuRVAudio : MonoBehaviour
         if (instance && instance != this) { Destroy(gameObject); return; }
         instance = this;
         DontDestroyOnLoad(gameObject);
-        music = MakeSource("Música", 0.24f, false);
-        ambient = MakeSource("Ambiente", 0.16f, true);
-        ui = MakeSource("Interfaz", 0.70f, false);
-        effects = MakeSource("Efectos", 0.70f, false);
-        trailerMusic = MakeSource("Trailer", 0.7f, false);
+        music = MakeSource("Música", 0.24f, false, AudioJuego.Canal.Musica);
+        ambient = MakeSource("Ambiente", 0.16f, true, AudioJuego.Canal.Ambiente);
+        wind = MakeSource("Viento", 0.10f, true, AudioJuego.Canal.Ambiente);
+        ui = MakeSource("Interfaz", 0.70f, false, AudioJuego.Canal.Interfaz);
+        effects = MakeSource("Efectos", 0.70f, false, AudioJuego.Canal.Efectos);
+        trailerMusic = MakeSource("Trailer", 0.7f, false, AudioJuego.Canal.Musica);
         foreach (string name in ClipNames)
         {
             var clip = Resources.Load<AudioClip>("SereneLakeAudio/" + name);
@@ -89,11 +101,15 @@ public sealed class MenuRVAudio : MonoBehaviour
         }
         ambient.clip = Get("ambient_lake_loop");
         if (ambient.clip) ambient.Play();
+        wind.clip = Get("viento_loop");
         SceneManager.sceneLoaded += OnSceneLoaded;
         ConfigureScene(SceneManager.GetActiveScene().name);
     }
 
-    AudioSource MakeSource(string name, float volume, bool loop)
+    // El mezclador no acepta volúmenes durante Awake.
+    void Start() { AudioJuego.Aplicar(); }
+
+    AudioSource MakeSource(string name, float volume, bool loop, AudioJuego.Canal canal)
     {
         var child = new GameObject(name);
         child.transform.SetParent(transform, false);
@@ -102,6 +118,7 @@ public sealed class MenuRVAudio : MonoBehaviour
         source.spatialBlend = 0f;
         source.volume = volume;
         source.loop = loop;
+        AudioJuego.Enrutar(source, canal);
         return source;
     }
 
@@ -150,6 +167,9 @@ public sealed class MenuRVAudio : MonoBehaviour
         music.loop = scene == "Menu";
         music.pitch = 1f;
         ambient.volume = 0.16f;
+        ColocarMusica();
+        wind.Stop();
+        if (inGame && wind.clip) wind.Play();
         if (playlist == null) { ambient.Stop(); return; }
         if (ambient.clip && !ambient.isPlaying) ambient.Play();
         PlayNextTrack();
@@ -159,6 +179,18 @@ public sealed class MenuRVAudio : MonoBehaviour
             if (gameOrigin) previousOriginPosition = gameOrigin.transform.position;
             Play(effects, "boat_wood_creak", 0.65f);
         }
+    }
+
+    // En la caseta la música sale de la radio (3D); en el barco acompaña sin posición (2D).
+    void ColocarMusica()
+    {
+        var radio = inGame ? null : FindFirstObjectByType<RadioAjustes>();
+        music.transform.position = radio ? radio.Altavoz.position : Vector3.zero;
+        music.spatialBlend = radio ? 1f : 0f;
+        music.volume = radio ? 0.55f : 0.24f;
+        music.rolloffMode = AudioRolloffMode.Logarithmic;
+        music.minDistance = 1.2f;
+        music.maxDistance = 25f;
     }
 
     void PlayNextTrack()

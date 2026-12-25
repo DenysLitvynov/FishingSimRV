@@ -213,6 +213,7 @@ public sealed class PescaPicada : MonoBehaviour
         audioAgua.rolloffMode = AudioRolloffMode.Linear;
         audioAgua.minDistance = 2f;
         audioAgua.maxDistance = 45f;
+        AudioJuego.Enrutar(audioAgua, AudioJuego.Canal.Efectos);
     }
 
     void OnEnable()
@@ -280,7 +281,7 @@ public sealed class PescaPicada : MonoBehaviour
         tiempoPicada = Time.time;
         exclamacion.gameObject.SetActive(true);
         anilloTiempo.enabled = true;
-        Sonar(cana.Boya.position, "marker_found_chime", 1f);
+        Sonar(cana.Boya.position, "picada", 1f);
         rutinaVibracion = StartCoroutine(VibrarPicada());
         StartCoroutine(OndasPicada());
         if (ui) { ui.ShowBite(); OcultarAvisoUI(PezActual.ventana + 1.5f); }
@@ -357,7 +358,7 @@ public sealed class PescaPicada : MonoBehaviour
         Cancelar();
         Debug.Log($"PescaPicada: capturado {pez.especie} ({pez.puntos} puntos).");
         cana.Vibrar(1f, 0.35f);
-        Sonar(boya, "minigame_ding_splash", 1f);
+        Sonar(boya, pez.rareza >= 2 ? "captura_rara" : "captura", 1f);
         StartCoroutine(Anillos(boya, pez.color));
         if (ui) { ui.ShowCapture(pez.especie, pez.nombreRareza, pez.puntos); OcultarAvisoUI(duracionExpositor + 0.5f); }
         MostrarPez(pez, boya);
@@ -372,7 +373,7 @@ public sealed class PescaPicada : MonoBehaviour
         string texto = textoPelea ?? (demasiadoPronto ? "¡Demasiado pronto!" : "Se ha escapado");
         Debug.Log("PescaPicada: " + texto + (pez != null ? " (" + pez.especie + ")" : ""));
         cana.Vibrar(0.2f, 0.1f);
-        Sonar(boya, "movement_water_swish", 0.9f);
+        Sonar(boya, "pez_escapa", 0.9f);
         MostrarMensaje(texto, new Color(1f, 0.66f, 0.57f), boya);
         if (ui)
         {
@@ -453,7 +454,7 @@ public sealed class PescaPicada : MonoBehaviour
         TironesHechos = 0;
         tironPendiente = false;
         cana.Vibrar(0.9f, 0.25f);
-        Sonar(boya, "minigame_ding_splash", 0.7f);
+        Sonar(boya, "pez_salto", 1f);
         MostrarMensaje(PezActual.rareza >= 4 ? "¡Es enorme!" : "¡Es grande!", PezActual.color, boya);
         Debug.Log($"PescaPicada: {PezActual.especie} enganchado, pelea de {TironesNecesarios} tirones.");
         rutinaPelea = StartCoroutine(Pelea());
@@ -471,6 +472,7 @@ public sealed class PescaPicada : MonoBehaviour
             duracionTramo = UnityEngine.Random.Range(CarreraPorRareza[r].x, CarreraPorRareza[r].y);
             float lado = UnityEngine.Random.value < 0.5f ? -1f : 1f;
             tironPendiente = false;
+            cana.SonarCarrete("carrete_freno", 0.8f);
             float vibrar = 0f;
             for (float t = 0f; t < duracionTramo; t += Time.deltaTime)
             {
@@ -484,7 +486,7 @@ public sealed class PescaPicada : MonoBehaviour
                     tironPendiente = false;
                     tensiones++;
                     cana.Vibrar(1f, 0.2f);
-                    if (tensiones >= 2) { Escapar(false, cana.Boya.position, "¡Se ha roto el sedal!"); yield break; }
+                    if (tensiones >= 2) { cana.SonarCarrete("sedal_roto", 1f); Escapar(false, cana.Boya.position, "¡Se ha roto el sedal!"); yield break; }
                     MostrarMensaje("¡Cuidado, el sedal!\n<size=70%>Espera a que se canse</size>", ColorUrgente, cana.Boya.position);
                 }
                 yield return null;
@@ -511,6 +513,7 @@ public sealed class PescaPicada : MonoBehaviour
                 fallos = 0;
                 AcercarBoya();
                 cana.Vibrar(0.8f, 0.12f);
+                cana.SonarCarrete("carrete_recoger", 0.6f);
                 Sonar(cana.Boya.position, "movement_water_swish", 0.8f);
                 StartCoroutine(Onda(cana.Boya.position, 1.1f, 0.6f, materialOndas));
             }

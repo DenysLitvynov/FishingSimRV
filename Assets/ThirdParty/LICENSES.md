@@ -12,3 +12,5 @@
 | Lámina del siluro (*Silurus glanis*) | M. E. Bloch, grabado de Krüger (1795–1797) | Wikimedia Commons: https://commons.wikimedia.org/wiki/File:Silurus_glanis1.jpg | Dominio público | Textura de `Assets/Models/Peces/Siluro` |
 
 Los modelos 3D de la caña, el soporte, la boya y los cinco peces (`Assets/Models/Pesca`, `Assets/Models/Peces`) son propios (T008), igual que las texturas de la caña, el soporte y la boya.
+
+El interior de la caseta y sus objetos (`Assets/Models/Caseta`) son propios (T9 del Sprint 3B). Los efectos, ambientes y la pieza `musica_lago` añadidos en la T10 del Sprint 3B (`Assets/MenuRV/Resources/SereneLakeAudio`) también son propios, generados por síntesis con `Fuentes/Caseta/sonidos.py`.

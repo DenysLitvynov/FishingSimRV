@@ -38,6 +38,7 @@ public class CajaSenuelos : MonoBehaviour
         audioCaja.spatialBlend = 1f;
         audioCaja.minDistance = 0.8f;
         audioCaja.maxDistance = 12f;
+        AudioJuego.Enrutar(audioCaja, AudioJuego.Canal.Efectos);
         audioCaja.clip = Resources.Load<AudioClip>("SereneLakeAudio/ui_boton_serenelake");
     }
 

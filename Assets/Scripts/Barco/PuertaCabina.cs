@@ -34,6 +34,7 @@ public class PuertaCabina : MonoBehaviour
         audioPuerta.spatialBlend = 1f;
         audioPuerta.minDistance = 1f;
         audioPuerta.maxDistance = 20f;
+        AudioJuego.Enrutar(audioPuerta, AudioJuego.Canal.Efectos);
         audioPuerta.clip = Resources.Load<AudioClip>("SereneLakeAudio/boat_wood_creak");
     }
 

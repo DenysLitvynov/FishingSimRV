@@ -172,6 +172,7 @@ public sealed class PartidaPesca : MonoBehaviour
         audio2D = gameObject.AddComponent<AudioSource>();
         audio2D.playOnAwake = false;
         audio2D.spatialBlend = 0f;
+        AudioJuego.Enrutar(audio2D, AudioJuego.Canal.Efectos);
         var go = new GameObject("Audio marcas");
         go.transform.SetParent(transform, false);
         audioMarcas = go.AddComponent<AudioSource>();
@@ -180,6 +181,7 @@ public sealed class PartidaPesca : MonoBehaviour
         audioMarcas.rolloffMode = AudioRolloffMode.Linear;
         audioMarcas.minDistance = 3f;
         audioMarcas.maxDistance = 40f;
+        AudioJuego.Enrutar(audioMarcas, AudioJuego.Canal.Efectos);
 
         PescaPicada.SoloEnMarcas = true;
         PescaPicada.RarezaDeMarca = RarezaDeMarca;
@@ -294,7 +296,7 @@ public sealed class PartidaPesca : MonoBehaviour
         MostrarAviso($"Nivel {NivelActual}",
             $"Consigue <b>{Objetivo} puntos</b> en {FormatearTiempo(NivelDatos.duracion)}\n<size=75%>Lanza la caña a las marcas de colores</size>",
             new Color(1f, 0.9f, 0.55f), preparacion + 1f);
-        Sonar("instructions_open_soft", 0.8f);
+        Sonar("nivel_inicio", 0.6f);
         ActualizarMarcador(true);
         Debug.Log($"PartidaPesca: empieza el nivel {NivelActual} (objetivo {Objetivo}, {NivelDatos.duracion:F0} s).");
         NivelEmpezado?.Invoke(NivelActual);
@@ -370,10 +372,10 @@ public sealed class PartidaPesca : MonoBehaviour
             avisoTiempoDado = true;
             string falta = Puntos >= Objetivo ? "¡Objetivo conseguido! Sigue sumando" : $"Te faltan {Objetivo - Puntos} puntos";
             MostrarAviso("¡Quedan 30 segundos!", falta, new Color(1f, 0.72f, 0.45f), 3f);
-            Sonar("ui_boton_serenelake", 0.7f);
+            Sonar("aviso_tiempo", 0.5f);
         }
         int segundo = Mathf.CeilToInt(TiempoRestante);
-        if (segundo != ultimoSegundo && segundo <= 5 && segundo > 0) Sonar("ui_click_water", 0.55f);
+        if (segundo != ultimoSegundo && segundo <= 5 && segundo > 0) Sonar("cuenta_atras", 0.6f);
     }
 
     void TerminarNivel()
@@ -435,7 +437,7 @@ public sealed class PartidaPesca : MonoBehaviour
                          superado ? new Color(1f, 0.9f, 0.55f) : new Color(1f, 0.72f, 0.6f), sigue ? 8f : 15f);
             continuarSolo = sigue ? 8.5f : -1f;
         }
-        Sonar(superado ? "minigame_ding_splash" : "movement_water_swish", 0.9f);
+        Sonar(superado ? "nivel_superado" : "nivel_fallado", 0.7f);
         if (cana && cana.Agarrada) cana.Vibrar(superado ? 0.8f : 0.3f, superado ? 0.3f : 0.15f);
         ActualizarMarcador(true);
         Debug.Log($"PartidaPesca: fin del nivel {NivelActual}, {(superado ? "superado" : "no superado")} ({puntosNivel}/{Objetivo}). Total {total}.");
@@ -551,7 +553,7 @@ public sealed class PartidaPesca : MonoBehaviour
         MostrarAviso("¡Objetivo conseguido!",
             NivelActual < niveles.Length ? "Pasarás de nivel al acabar el tiempo. ¡Sigue sumando!" : "Sigue sumando hasta el final",
             new Color(0.6f, 1f, 0.7f), 3f);
-        Sonar("ui_boton_serenelake", 0.8f);
+        Sonar("marker_found_chime", 0.8f);
     }
 
     void AlEscapar(PescaPicada.Pez pez, bool demasiadoPronto, Transform marca)
@@ -590,7 +592,7 @@ public sealed class PartidaPesca : MonoBehaviour
         marca.AlTerminar = AlTerminarMarca;
         marcas.Add(marca);
         CanaPesca.RegistrarMarca(marca.transform);
-        SonarEn(punto, "ui_back_bubble", 0.45f);
+        SonarEn(punto, "marca_aparece", 0.5f);
         MarcaAparecida?.Invoke(marca);
     }
 
@@ -598,7 +600,7 @@ public sealed class PartidaPesca : MonoBehaviour
     {
         marcas.Remove(marca);
         if (final == MarcaPesca.Final.Caducada && EstadoActual == Estado.Jugando)
-            SonarEn(marca.transform.position, "movement_water_swish", 0.25f);
+            SonarEn(marca.transform.position, "marca_desaparece", 0.35f);
     }
 
     void QuitarMarcas()
