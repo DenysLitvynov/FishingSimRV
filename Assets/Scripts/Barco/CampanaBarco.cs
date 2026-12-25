@@ -32,6 +32,7 @@ public class CampanaBarco : MonoBehaviour
         audioCampana.minDistance = 1.5f;
         audioCampana.maxDistance = 40f;
         audioCampana.rolloffMode = AudioRolloffMode.Linear;
+        AudioJuego.Enrutar(audioCampana, AudioJuego.Canal.Efectos);
         audioCampana.clip = tanido ? tanido : (tanido = CrearTanido());
     }
 

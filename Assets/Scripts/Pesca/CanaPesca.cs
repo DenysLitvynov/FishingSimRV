@@ -363,6 +363,7 @@ public sealed class CanaPesca : MonoBehaviour
             a.rolloffMode = AudioRolloffMode.Linear;
             a.minDistance = 1f;
             a.maxDistance = 40f;
+            AudioJuego.Enrutar(a, AudioJuego.Canal.Efectos);
         }
     }
 
@@ -715,7 +716,7 @@ public sealed class CanaPesca : MonoBehaviour
     {
         EstadoActual = Estado.Volando;
         Vibrar(0.5f, 0.08f);
-        Sonar(audioCana, "ui_open_water_whoosh", 0.6f);
+        Sonar(audioCana, "cana_lanzar", 0.8f);
 
         Vector3 inicio = boya.position;
         float altura = 1.2f + distancia * 0.12f;
@@ -737,7 +738,7 @@ public sealed class CanaPesca : MonoBehaviour
             tiempoAgua = Time.time;
             puntoAgua = destino;
             Hundimiento = 0f;
-            Sonar(audioBoya, "ui_click_water", 0.9f);
+            Sonar(audioBoya, "boya_chapoteo", 1f);
             Vibrar(0.2f, 0.05f);
             StartCoroutine(Onda(destino));
             rutinaBoya = null;
@@ -808,7 +809,7 @@ public sealed class CanaPesca : MonoBehaviour
     {
         EstadoActual = Estado.Recogiendo;
         Enganchado = false;
-        Sonar(audioCana, "trailer_reel_splash", 0.7f);
+        Sonar(audioCana, "carrete_recoger", 0.7f);
         Vector3 inicio = boya.position;
         for (float t = 0f; t < 1f; t += Time.deltaTime / duracionRecogida)
         {
@@ -959,6 +960,9 @@ public sealed class CanaPesca : MonoBehaviour
         if (rotor) rotor.localRotation = rotorInicial * Quaternion.AngleAxis(giroCarrete * 1.6f, Vector3.forward);
         if (Agarrada && Mathf.FloorToInt(giroCarrete / 90f) != Mathf.FloorToInt(antes / 90f)) Vibrar(0.14f, 0.015f);
     }
+
+    /// <summary>Sonido que sale del carrete (freno durante la pelea, tirones...).</summary>
+    public void SonarCarrete(string clip, float volumen) => Sonar(audioCana, clip, volumen);
 
     void Sonar(AudioSource fuente, string clip, float volumen)
     {

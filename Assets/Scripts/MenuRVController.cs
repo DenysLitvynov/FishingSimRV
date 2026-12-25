@@ -418,6 +418,7 @@ public sealed class MenuRVController : MonoBehaviour
             var audio = playerObject.AddComponent<AudioSource>();
             audio.playOnAwake = false;
             audio.spatialBlend = 0f;
+            AudioJuego.Enrutar(audio, AudioJuego.Canal.Musica);
             player.audioOutputMode = VideoAudioOutputMode.AudioSource;
             player.controlledAudioTrackCount = 1;
             player.EnableAudioTrack(0, true);
