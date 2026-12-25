@@ -45,7 +45,7 @@ namespace FishingRV.UI
         [SerializeField] Sprite backgroundArtwork;
         [SerializeField] Image readabilityOverlay;
         [SerializeField] Color readabilityTint = new Color(0.012f, 0.035f, 0.055f, 0.8f);
-        [Tooltip("El texto se pinta sobre la superficie del modelo 3D, sin una pantalla de fondo.")]
+        [Tooltip("Aplica la superficie de madera de la caseta al fondo de las páginas.")]
         [SerializeField] bool usePhysicalBoardSurface;
         [SerializeField] GameObject worldControlsRoot;
 
@@ -71,6 +71,7 @@ namespace FishingRV.UI
 
         int currentPage;
         public int CurrentPageIndex => currentPage;
+        public TMP_Text BodyText => bodyText;
         public int PageCount => pages == null ? 0 : pages.Length;
         public UnityEvent PageChanged => pageChanged;
         public UnityEvent CloseRequested => closeRequested;
@@ -153,12 +154,7 @@ namespace FishingRV.UI
                 var background = contentGroup.GetComponent<Image>();
                 if (background && usePhysicalBoardSurface)
                 {
-                    background.sprite = null;
-                    background.overrideSprite = null;
-                    background.color = Color.clear;
-                    background.raycastTarget = false;
-                    var outline = background.GetComponent<Outline>();
-                    if (outline) outline.enabled = false;
+                    WorldUIStyle.ApplyBoardSurface(background);
                 }
                 else if (background && backgroundArtwork)
                 {
@@ -177,7 +173,16 @@ namespace FishingRV.UI
                     readabilityOverlay.raycastTarget = false;
                 }
                 foreach (var label in contentGroup.GetComponentsInChildren<TMP_Text>(true))
-                    if (!label.GetComponentInParent<Button>(true)) WorldUIStyle.ApplyText(label);
+                    WorldUIStyle.ApplyBoardText(label);
+                if (bodyText)
+                {
+                    // El cuerpo conserva su fuente Sans SDF de lectura; los títulos
+                    // y etiquetas mantienen la fuente manuscrita del tablón.
+                    bodyText.fontSize = 34f;
+                    bodyText.enableAutoSizing = false;
+                    bodyText.lineSpacing = 1.5f;
+                    bodyText.alignment = TextAlignmentOptions.TopLeft;
+                }
             }
             if (closedVisualRoot) WorldUIStyle.ApplyView(closedVisualRoot);
             if (openButton)

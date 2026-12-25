@@ -69,7 +69,7 @@ namespace FishingRV.UI.Editor
                         else
                         {
                             var visual = new SerializedObject(props);
-                            foreach (string field in new[] { "menuObjectsRoot", "tutorialObjectsRoot", "woodTemplate", "chalkSource" })
+                            foreach (string field in new[] { "menuObjectsRoot", "tutorialObjectsRoot", "woodTemplate", "chalkSource", "propVisualMaterial" })
                                 if (!visual.FindProperty(field).objectReferenceValue)
                                     Report(name + ": falta " + field + ".", ref errors);
                             var options = visual.FindProperty("optionButtons");
@@ -77,6 +77,18 @@ namespace FishingRV.UI.Editor
                             for (int i = 0; i < options.arraySize; i++)
                                 if (!options.GetArrayElementAtIndex(i).objectReferenceValue)
                                     Report(name + ": hay una opción sin botón.", ref errors);
+                            var surfaces = visual.FindProperty("woodSurfaces");
+                            if (surfaces.arraySize != 2)
+                                Report(name + ": deben existir dos fondos de madera: menú e instrucciones.", ref errors);
+                            for (int i = 0; i < surfaces.arraySize; i++)
+                            {
+                                var image = surfaces.GetArrayElementAtIndex(i).objectReferenceValue as UnityEngine.UI.Image;
+                                if (!image || !image.sprite || image.color.a < 0.99f || image.raycastTarget)
+                                    Report(name + ": fondo de madera sin textura/opacidad o bloqueando los botones.", ref errors);
+                            }
+                            var body = visual.FindProperty("readableBodyText").objectReferenceValue as TMP_Text;
+                            if (!body || body.fontSize < 34f || body.enableAutoSizing)
+                                Report(name + ": el cuerpo de instrucciones debe leerse a tamaño fijo de 34 o superior.", ref errors);
                         }
                     }
                     foreach (var child in root.GetComponentsInChildren<Transform>(true))
