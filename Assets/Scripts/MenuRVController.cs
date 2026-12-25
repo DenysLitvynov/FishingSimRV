@@ -31,6 +31,7 @@ public sealed class MenuRVController : MonoBehaviour
 
     [Header("Pizarra 3D del Sprint 3B")]
     [SerializeField] BlackboardTutorialUI worldTutorial;
+    [SerializeField] GameObject worldMenuObjects;
 
     [Header("Destinos")]
     [SerializeField] VideoClip introClip;
@@ -241,6 +242,7 @@ public sealed class MenuRVController : MonoBehaviour
         instructionsOpen = false;
         if (worldTutorial) { worldTutorial.Hide(); worldTutorial.SetAvailable(false); }
         loadingGame = true;
+        SetMenuVisible(false);
         MenuRVAudio.GameSelected();
         videoButton.interactable = false;
         gameButton.interactable = false;
@@ -461,6 +463,7 @@ public sealed class MenuRVController : MonoBehaviour
         menuGroup.alpha = visible ? 1f : 0f;
         menuGroup.interactable = visible;
         menuGroup.blocksRaycasts = visible;
+        if (worldMenuObjects) worldMenuObjects.SetActive(visible);
     }
 
     // El menú está colocado a mano en la escena: no se mueve delante de la cabeza.

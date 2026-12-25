@@ -45,6 +45,9 @@ namespace FishingRV.UI
         [SerializeField] Sprite backgroundArtwork;
         [SerializeField] Image readabilityOverlay;
         [SerializeField] Color readabilityTint = new Color(0.012f, 0.035f, 0.055f, 0.8f);
+        [Tooltip("El texto se pinta sobre la superficie del modelo 3D, sin una pantalla de fondo.")]
+        [SerializeField] bool usePhysicalBoardSurface;
+        [SerializeField] GameObject worldControlsRoot;
 
         [Header("Navegación de la caseta; no se cargan escenas desde esta vista")]
         [SerializeField] UnityEvent closeRequested = new UnityEvent();
@@ -117,6 +120,7 @@ namespace FishingRV.UI
 
         public void SetVisible(bool visible)
         {
+            if (worldControlsRoot) worldControlsRoot.SetActive(visible);
             if (contentGroup)
             {
                 contentGroup.alpha = visible ? 1f : 0f;
@@ -147,7 +151,16 @@ namespace FishingRV.UI
             if (contentGroup)
             {
                 var background = contentGroup.GetComponent<Image>();
-                if (background && backgroundArtwork)
+                if (background && usePhysicalBoardSurface)
+                {
+                    background.sprite = null;
+                    background.overrideSprite = null;
+                    background.color = Color.clear;
+                    background.raycastTarget = false;
+                    var outline = background.GetComponent<Outline>();
+                    if (outline) outline.enabled = false;
+                }
+                else if (background && backgroundArtwork)
                 {
                     background.sprite = backgroundArtwork;
                     background.overrideSprite = null;
@@ -159,7 +172,7 @@ namespace FishingRV.UI
                 else if (background) WorldUIStyle.ApplyPanel(background);
                 if (readabilityOverlay)
                 {
-                    readabilityOverlay.gameObject.SetActive(backgroundArtwork != null);
+                    readabilityOverlay.gameObject.SetActive(!usePhysicalBoardSurface && backgroundArtwork != null);
                     readabilityOverlay.color = readabilityTint;
                     readabilityOverlay.raycastTarget = false;
                 }

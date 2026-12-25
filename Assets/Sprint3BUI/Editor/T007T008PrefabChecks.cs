@@ -24,6 +24,8 @@ namespace FishingRV.UI.Editor
             {
                 var serialized = new SerializedObject(settings);
                 // La activación es una elección manual: no se exige para validar la UI.
+                if (serialized.FindProperty("m_AutomaticallyInstantiateSimulatorPrefab").boolValue)
+                    Report("La instanciación automática debe estar apagada; usa la casilla del XR Interaction Simulator de la escena.", ref errors);
                 if (!serialized.FindProperty("m_AutomaticallyInstantiateInEditorOnly").boolValue)
                     Report("El simulador debe estar limitado al editor.", ref errors);
             }
@@ -60,6 +62,23 @@ namespace FishingRV.UI.Editor
                     var tutorial = root.GetComponent<BlackboardTutorialUI>();
                     if (name == "Pizarra_Tutorial_3D" && (!tutorial || tutorial.PageCount != 4))
                         Report(name + ": deben existir cuatro páginas.", ref errors);
+                    if (name == "Pizarra_Tutorial_3D")
+                    {
+                        var props = root.GetComponent<FishingBoardProps>();
+                        if (!props) Report(name + ": falta el montaje de objetos 3D.", ref errors);
+                        else
+                        {
+                            var visual = new SerializedObject(props);
+                            foreach (string field in new[] { "menuObjectsRoot", "tutorialObjectsRoot", "woodTemplate", "chalkSource" })
+                                if (!visual.FindProperty(field).objectReferenceValue)
+                                    Report(name + ": falta " + field + ".", ref errors);
+                            var options = visual.FindProperty("optionButtons");
+                            if (options.arraySize != 3) Report(name + ": deben existir tres opciones.", ref errors);
+                            for (int i = 0; i < options.arraySize; i++)
+                                if (!options.GetArrayElementAtIndex(i).objectReferenceValue)
+                                    Report(name + ": hay una opción sin botón.", ref errors);
+                        }
+                    }
                     foreach (var child in root.GetComponentsInChildren<Transform>(true))
                         if (GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(child.gameObject) > 0)
                             Report(name + ": hay un script perdido en " + child.name, ref errors);

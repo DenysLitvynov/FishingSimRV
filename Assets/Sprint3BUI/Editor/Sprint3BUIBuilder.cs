@@ -178,6 +178,7 @@ namespace FishingRV.UI.Editor
                     if (iterator.propertyType == SerializedPropertyType.ObjectReference
                         && iterator.name != "m_Script" && iterator.name != "togglePauseAction"
                         && iterator.name != "viewerCamera"
+                        && iterator.name != "backgroundArtwork"
                         && iterator.objectReferenceValue == null)
                         Error(component.name + ": falta " + iterator.propertyPath, ref errors);
                 foreach (var canvas in component.GetComponentsInChildren<Canvas>(true))
